@@ -10,7 +10,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "RoadPulse memakai kamera untuk memotret kondisi permukaan jalan.",
-        "NSLocationWhenInUseUsageDescription": "RoadPulse memakai lokasi untuk mencatat titik foto jalan di peta."
+        "NSLocationWhenInUseUsageDescription": "RoadPulse memakai lokasi untuk mencatat titik foto jalan di peta.",
+        "NSPhotoLibraryUsageDescription": "RoadPulse membuka galeri untuk memilih foto jalan atau foto profil."
       },
       "bundleIdentifier": "id.ac.polinela.roadpulse"
     },
@@ -42,6 +43,13 @@
         "expo-location",
         {
           "locationAlwaysAndWhenInUsePermission": "Izinkan RoadPulse memakai lokasi untuk mencatat titik foto jalan."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan RoadPulse membuka galeri untuk memilih foto jalan atau foto profil.",
+          "cameraPermission": "Izinkan RoadPulse memakai kamera untuk memotret kondisi jalan."
         }
       ],
       "expo-status-bar",

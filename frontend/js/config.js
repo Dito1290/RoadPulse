@@ -19,13 +19,19 @@ const CLASS_LABELS = { Crack: 'Retakan', Pothole: 'Lubang', 'Surface Erosion': '
 const classLabel = (label) => CLASS_LABELS[label] || label;
 const LOW_CONFIDENCE = 0.5; // di bawah ini hasil sebaiknya dicek ulang
 
+// Semua kunci sesi di browser. Dihapus bersamaan agar identitas akun lama tidak tertinggal.
+const SESSION_KEYS = ['rp_token', 'rp_username'];
+function clearSession() {
+    SESSION_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
+}
+
 // Semua data inspeksi wajib login: kirim token, dan kembali ke halaman login bila token tidak ada/kedaluwarsa.
 function authFetch(url, options = {}) {
     const token = localStorage.getItem('rp_token');
     if (!token) { window.location.replace('login.html'); return Promise.reject(new Error('Belum login')); }
     options.headers = { ...(options.headers || {}), Authorization: `Token ${token}` };
     return fetch(url, options).then((res) => {
-        if (res.status === 401) { localStorage.removeItem('rp_token'); window.location.replace('login.html'); }
+        if (res.status === 401) { clearSession(); window.location.replace('login.html'); }
         return res;
     });
 }

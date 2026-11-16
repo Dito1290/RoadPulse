@@ -33,8 +33,8 @@ export function ThemeProvider({ children }) {
     AsyncStorage.setItem(STORAGE_KEY, next).catch(() => {});
   };
 
-  // "Sistem" mengikuti perangkat; bila perangkat tidak melapor, pakai gelap (tema utama brand).
-  const scheme = preference === 'system' ? (systemScheme === 'light' ? 'light' : 'dark') : preference;
+  // "Sistem" mengikuti perangkat; bila perangkat tidak melapor, pakai terang (tema utama brand).
+  const scheme = preference === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : preference;
   const value = useMemo(
     () => ({ theme: buildTheme(scheme), scheme, preference, setPreference }),
     [scheme, preference]

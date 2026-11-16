@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useStyles, useTheme } from '../theme/ThemeContext';
 import { classMeta } from '../theme/tokens';
 import { Button } from './ui';
+import { CrosshairIcon } from './icons';
 
 // Peta interaktif dengan provider yang sama seperti dashboard web: Leaflet 1.9.4 + tile OpenStreetMap.
 // Data titik berasal dari GET /api/v1/dashboard/map/ (tidak ada data contoh).
 const CENTER = [-5.429, 105.262]; // pusat awal Bandar Lampung, sama dengan dashboard web
 const LOAD_TIMEOUT_MS = 15000;
+// Di web (Expo web) WebView tidak tersedia: peta yang sama dirender dalam <iframe srcdoc>.
+const IS_WEB = Platform.OS === 'web';
 
 function buildHtml(theme) {
   const c = theme.colors;
@@ -24,7 +27,7 @@ html,body,#map{margin:0;padding:0;height:100%;width:100%;background:${c.elevated
 </style></head><body><div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-function post(m){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m));}
+function post(m){var s=JSON.stringify(m);if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(s);}else if(window.parent!==window){window.parent.postMessage({rp:s},'*');}}
 if(!window.L){post({type:'error',message:'Pustaka peta tidak dapat diunduh.'});}
 else{
   var map=L.map('map',{zoomControl:false,scrollWheelZoom:false}).setView([${CENTER[0]},${CENTER[1]}],12);
@@ -34,6 +37,12 @@ else{
   tiles.on('load',function(){if(!ready){ready=true;post({type:'ready'});}});
   tiles.on('tileerror',function(){errors++;if(errors===6&&!ready){post({type:'error',message:'Tile peta OpenStreetMap gagal dimuat.'});}});
   var layer=L.layerGroup().addTo(map);
+  var me=null;
+  window.setUser=function(u){
+    if(me){map.removeLayer(me);me=null;}
+    if(u){me=L.circleMarker([u.lat,u.lng],{radius:7,color:'${c.white}',weight:3,fillColor:'${c.accent}',fillOpacity:1}).addTo(map).bindTooltip('Lokasi Anda');}
+  };
+  window.focusUser=function(u){if(u){map.setView([u.lat,u.lng],16);}};
   window.setPoints=function(points){
     layer.clearLayers();var b=[];
     points.forEach(function(p){
@@ -53,21 +62,31 @@ const makeStyles = (t) => StyleSheet.create({
     height: 300, borderRadius: t.radius.xl, overflow: 'hidden', backgroundColor: t.colors.elevated,
     borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border,
   },
+  locate: {
+    position: 'absolute', right: t.spacing.md, top: t.spacing.md, width: 40, height: 40, borderRadius: 20,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: t.colors.surface, ...t.shadow.md,
+  },
   web: { flex: 1, backgroundColor: t.colors.elevated },
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: t.spacing.xl, backgroundColor: t.colors.elevated },
   overlayTitle: { ...t.type.bodyStrong, color: t.colors.text, textAlign: 'center', marginTop: t.spacing.md },
   overlayText: { ...t.type.caption, color: t.colors.textSecondary, textAlign: 'center', marginTop: t.spacing.xs, lineHeight: 18 },
   emptyChip: {
-    position: 'absolute', top: t.spacing.md, left: t.spacing.md, right: t.spacing.md, padding: t.spacing.md,
+    position: 'absolute', top: t.spacing.md, left: t.spacing.md, right: 64, padding: t.spacing.md,
     borderRadius: t.radius.md, backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border,
   },
   emptyText: { ...t.type.caption, color: t.colors.text, lineHeight: 18 },
 });
 
-export default function RoadMap({ points, onSelect }) {
+export default function RoadMap({ points, onSelect, height = 300, userCoords, style }) {
   const s = useStyles(makeStyles);
   const { theme, scheme } = useTheme();
   const webRef = useRef(null);
+  const frameRef = useRef(null);
+  // Kirim perintah ke peta: WebView (Android/iOS) atau iframe (web)
+  const run = (code) => {
+    if (IS_WEB) { try { frameRef.current?.contentWindow?.eval(code); } catch (_) {} return; }
+    webRef.current?.injectJavaScript(`${code}; true;`);
+  };
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [errorText, setErrorText] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -97,8 +116,25 @@ export default function RoadMap({ points, onSelect }) {
   }, [scheme, attempt]);
 
   useEffect(() => {
-    if (loaded && webRef.current) webRef.current.injectJavaScript(`window.setPoints && window.setPoints(${JSON.stringify(markers)}); true;`);
+    if (loaded) run(`window.setPoints && window.setPoints(${JSON.stringify(markers)})`);
   }, [loaded, markers]);
+
+  const user = userCoords && Number.isFinite(userCoords.latitude)
+    ? { lat: userCoords.latitude, lng: userCoords.longitude } : null;
+  useEffect(() => {
+    if (loaded) run(`window.setUser && window.setUser(${JSON.stringify(user)})`);
+  }, [loaded, user?.lat, user?.lng]);
+
+  // Web: pesan dari iframe peta
+  useEffect(() => {
+    if (!IS_WEB) return undefined;
+    const handler = (e) => {
+      if (e.source !== frameRef.current?.contentWindow || !e.data?.rp) return;
+      onMessage({ nativeEvent: { data: e.data.rp } });
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  });
 
   const onMessage = (event) => {
     let msg;
@@ -110,8 +146,14 @@ export default function RoadMap({ points, onSelect }) {
   };
 
   return (
-    <View style={s.wrap}>
-      {status !== 'error' ? (
+    <View style={[s.wrap, { height }, style]}>
+      {status !== 'error' && IS_WEB ? (
+        React.createElement('iframe', {
+          key: `${scheme}-${attempt}`, ref: frameRef, srcDoc: html, title: 'Peta titik inspeksi jalan',
+          style: { border: 0, width: '100%', height: '100%', display: 'block' },
+        })
+      ) : null}
+      {status !== 'error' && !IS_WEB ? (
         <WebView
           key={`${scheme}-${attempt}`}
           ref={webRef}
@@ -141,6 +183,17 @@ export default function RoadMap({ points, onSelect }) {
           <Text style={s.overlayText}>{errorText} Peta memakai OpenStreetMap sehingga HP perlu akses internet.</Text>
           <Button title="Coba lagi" variant="secondary" onPress={() => setAttempt((n) => n + 1)} style={{ marginTop: theme.spacing.lg, minHeight: 44 }} />
         </View>
+      ) : null}
+
+      {status === 'ready' && user ? (
+        <Pressable
+          style={s.locate}
+          onPress={() => run(`window.focusUser(${JSON.stringify(user)})`)}
+          accessibilityRole="button"
+          accessibilityLabel="Pusatkan peta ke lokasi saya"
+        >
+          <CrosshairIcon color={theme.colors.accentText} size={20} />
+        </Pressable>
       ) : null}
 
       {status === 'ready' && markers.length === 0 ? (

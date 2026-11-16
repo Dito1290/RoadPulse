@@ -1,18 +1,15 @@
-// Design tokens RoadPulse — Lampung Edition (Dark Enterprise Intelligence).
+// Design tokens RoadPulse — identitas hijau yang sama dengan dashboard web & halaman login.
 // Semua warna, jarak, radius, dan tipografi diambil dari sini; layar tidak boleh menulis hex sendiri.
+//   Dark green #234D44 (utama) · Teal #2F7568 (aksen) · Mint #9FD8C6 (pendukung)
+//   Off-white #EDF2EF (latar) · Putih (card) · Abu-abu (teks sekunder)
+//   Emas Siger #D4A537 hanya untuk logo/ornamen Lampung.
 
 const brand = {
-  emerald: '#20C997', // aksen utama
-  emeraldStrong: '#087A5B', // varian teks/ikon di tema terang (kontras ≥ 4.5:1 terhadap putih)
-  onEmerald: '#04241C', // teks di atas latar emerald
-  siger: '#D4A537', // emas Siger/Tapis — aksen regional, dipakai sangat terbatas
-};
-
-const semantic = {
-  success: '#22C55E',
-  warning: '#F59E0B',
-  danger: '#EF4444',
-  info: '#3B82F6',
+  green: '#234D44',
+  greenInk: '#163F36',
+  teal: '#2F7568',
+  mint: '#9FD8C6',
+  siger: '#D4A537',
 };
 
 const alpha = (hex, a) => {
@@ -20,53 +17,72 @@ const alpha = (hex, a) => {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 };
 
-const dark = {
-  bg: '#101827',
-  surface: '#1C293B',
-  elevated: '#243247',
-  text: '#F8FAFC',
-  textSecondary: '#94A3B8',
-  border: '#334155',
-  accent: brand.emerald,
-  accentText: brand.emerald,
-  accentSoft: alpha(brand.emerald, 0.14),
-  onAccent: brand.onEmerald,
-  heritage: brand.siger,
-  heritageSoft: alpha(brand.siger, 0.16),
-  scrim: 'rgba(5, 9, 18, 0.62)',
-  heroOverlay: 'rgba(16, 24, 39, 0.55)',
-  heroFade: 'rgba(16, 24, 39, 0.92)',
-  skeleton: '#2A3A52',
-  successText: semantic.success,
-  warningText: semantic.warning,
-  dangerText: '#F87171',
-  infoText: '#60A5FA',
-  // Tile OpenStreetMap digelapkan dengan filter CSS (provider tetap sama)
-  mapTileFilter: 'invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.55)',
-};
+// Warna kategori kondisi jalan: sama dengan dashboard web, divalidasi untuk buta warna.
+// Warna mengikuti kategori (bukan peringkat) dan selalu disertai label teks.
+const categoryLight = { pothole: '#D99A2B', crack: '#C4554D', erosion: '#6B4C9A', normal: '#2A8D6A' };
+const categoryDark = { pothole: '#E3A440', crack: '#D9665D', erosion: '#9A7FD0', normal: '#3FAE86' };
 
 const light = {
-  bg: '#F5F7FA',
+  bg: '#EDF2EF',
   surface: '#FFFFFF',
-  elevated: '#EEF2F7',
-  text: '#172033',
-  textSecondary: '#64748B',
-  border: '#E2E8F0',
-  accent: brand.emerald,
-  accentText: brand.emeraldStrong,
-  accentSoft: alpha(brand.emerald, 0.12),
-  onAccent: brand.onEmerald,
+  elevated: '#F3F6F4',
+  text: '#0F1720',
+  textSecondary: '#5B6770',
+  border: '#DCE4E0',
+  primary: brand.green,
+  primaryInk: brand.greenInk,
+  onPrimary: '#FFFFFF',
+  accent: brand.teal,
+  accentText: brand.teal,
+  accentSoft: alpha(brand.teal, 0.12),
+  onAccent: '#FFFFFF',
+  mint: brand.mint,
+  mintSoft: '#E3F3ED',
   heritage: '#A97C14',
-  heritageSoft: alpha(brand.siger, 0.14),
-  scrim: 'rgba(15, 23, 42, 0.45)',
-  heroOverlay: 'rgba(16, 24, 39, 0.45)',
-  heroFade: 'rgba(16, 24, 39, 0.88)',
-  skeleton: '#E2E8F0',
-  successText: '#15803D',
-  warningText: '#B45309',
-  dangerText: '#DC2626',
-  infoText: '#2563EB',
+  heritageSoft: alpha(brand.siger, 0.16),
+  scrim: 'rgba(15, 23, 32, 0.45)',
+  heroOverlay: 'rgba(16, 45, 39, 0.5)',
+  heroFade: 'rgba(16, 45, 39, 0.9)',
+  skeleton: '#E1E8E4',
+  shadow: '#0C1914',
+  successText: '#1F7A5A',
+  warningText: '#8A5E00',
+  dangerText: '#B43F38',
+  infoText: brand.teal,
   mapTileFilter: 'none',
+  category: categoryLight,
+};
+
+const dark = {
+  bg: '#0D1A17',
+  surface: '#15241F',
+  elevated: '#1C2F29',
+  text: '#EEF4F1',
+  textSecondary: '#97ABA3',
+  border: '#2A3F38',
+  primary: brand.mint,
+  primaryInk: '#C4EADD',
+  onPrimary: '#0B2620',
+  accent: '#5FB7A0',
+  accentText: '#7FCDB6',
+  accentSoft: alpha('#5FB7A0', 0.16),
+  onAccent: '#06201A',
+  mint: brand.mint,
+  mintSoft: alpha(brand.mint, 0.14),
+  heritage: brand.siger,
+  heritageSoft: alpha(brand.siger, 0.18),
+  scrim: 'rgba(3, 10, 8, 0.62)',
+  heroOverlay: 'rgba(8, 24, 20, 0.55)',
+  heroFade: 'rgba(8, 24, 20, 0.92)',
+  skeleton: '#243A33',
+  shadow: '#000000',
+  successText: '#5CC79E',
+  warningText: '#E8B656',
+  dangerText: '#EF8A82',
+  infoText: '#7FCDB6',
+  // Tile OpenStreetMap digelapkan dengan filter CSS (provider tetap sama)
+  mapTileFilter: 'invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.45)',
+  category: categoryDark,
 };
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 };
@@ -87,28 +103,44 @@ export const type = {
 // Ukuran sentuh minimum (iOS HIG 44pt, Material 48dp)
 export const touch = { min: 44 };
 
+// Bayangan lembut yang sama di iOS (shadow*) & Android (elevation)
+function shadows(c) {
+  return {
+    sm: { shadowColor: c.shadow, shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+    md: { shadowColor: c.shadow, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
+    lg: { shadowColor: c.shadow, shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
+  };
+}
+
 export function buildTheme(scheme) {
-  const c = scheme === 'light' ? light : dark;
+  const isLight = scheme === 'light';
+  const c = isLight ? light : dark;
+  const semantic = isLight
+    ? { success: '#2A8D6A', warning: '#C99834', danger: '#C4554D', info: brand.teal }
+    : { success: '#3FAE86', warning: '#E3A440', danger: '#D9665D', info: '#5FB7A0' };
   return {
     scheme,
-    dark: scheme !== 'light',
+    dark: !isLight,
     colors: {
       ...c,
       ...semantic,
-      successSoft: alpha(semantic.success, scheme === 'light' ? 0.12 : 0.16),
-      warningSoft: alpha(semantic.warning, scheme === 'light' ? 0.14 : 0.16),
-      dangerSoft: alpha(semantic.danger, scheme === 'light' ? 0.1 : 0.16),
-      infoSoft: alpha(semantic.info, scheme === 'light' ? 0.1 : 0.16),
+      successSoft: alpha(semantic.success, isLight ? 0.12 : 0.18),
+      warningSoft: alpha(semantic.warning, isLight ? 0.16 : 0.18),
+      dangerSoft: alpha(semantic.danger, isLight ? 0.1 : 0.18),
+      infoSoft: alpha(semantic.info, isLight ? 0.1 : 0.18),
       white: '#FFFFFF',
       black: '#000000',
-      camera: '#05080F',
-      // Teks di atas foto (kartu hero selalu bernuansa gelap karena overlay)
-      heroText: '#F8FAFC',
-      heroTextSecondary: 'rgba(248, 250, 252, 0.8)',
-      heroAccent: '#F2D27A',
+      camera: '#05100D',
+      siger: brand.siger,
+      brandMark: brand.green,
+      // Teks di atas foto/peta (selalu di atas overlay gelap)
+      heroText: '#F4FAF7',
+      heroTextSecondary: 'rgba(244, 250, 247, 0.8)',
+      heroAccent: brand.mint,
       heroChip: 'rgba(0, 0, 0, 0.38)',
       cameraChip: 'rgba(255, 255, 255, 0.14)',
     },
+    shadow: shadows(c),
     spacing,
     radius,
     type,
@@ -116,22 +148,26 @@ export function buildTheme(scheme) {
   };
 }
 
-// Label & tingkat keparahan per kelas API (kontrak API tetap memakai nama Inggris)
-export const CLASS_KEYS = ['Crack', 'Pothole', 'Surface Erosion', 'Normal'];
+// Label & tingkat keparahan per kelas API (kontrak API tetap memakai nama Inggris).
+// `status` = tingkat keparahan dari hasil AI, BUKAN status penanganan (belum dicatat server).
+export const CLASS_KEYS = ['Pothole', 'Crack', 'Surface Erosion', 'Normal'];
 
 export function classMeta(label, theme) {
   const c = theme.colors;
+  const k = c.category;
   const table = {
-    Crack: { name: 'Retakan', status: 'Perlu perbaikan', color: c.danger, text: c.dangerText, soft: c.dangerSoft },
-    Pothole: { name: 'Lubang', status: 'Perlu perbaikan', color: c.danger, text: c.dangerText, soft: c.dangerSoft },
-    'Surface Erosion': { name: 'Erosi permukaan', status: 'Perlu dipantau', color: c.warning, text: c.warningText, soft: c.warningSoft },
-    Normal: { name: 'Normal', status: 'Kondisi baik', color: c.success, text: c.successText, soft: c.successSoft },
+    Pothole: { key: 'pothole', name: 'Lubang', long: 'Jalan berlubang', status: 'Perlu perbaikan', color: k.pothole },
+    Crack: { key: 'crack', name: 'Retakan', long: 'Retakan jalan', status: 'Perlu perbaikan', color: k.crack },
+    'Surface Erosion': { key: 'erosion', name: 'Erosi permukaan', long: 'Erosi permukaan', status: 'Perlu dipantau', color: k.erosion },
+    Normal: { key: 'normal', name: 'Normal', long: 'Jalan normal', status: 'Kondisi baik', color: k.normal },
   };
-  if (table[label]) return table[label];
   const l = (label || '').toLowerCase();
-  if (l.includes('pothole')) return table.Pothole;
-  if (l.includes('crack')) return table.Crack;
-  if (l.includes('erosion') || l.includes('surface')) return table['Surface Erosion'];
-  if (l.includes('normal')) return table.Normal;
-  return { name: label || '-', status: '', color: c.textSecondary, text: c.textSecondary, soft: c.elevated };
+  const hit = table[label]
+    || (l.includes('pothole') && table.Pothole)
+    || (l.includes('crack') && table.Crack)
+    || ((l.includes('erosion') || l.includes('surface')) && table['Surface Erosion'])
+    || (l.includes('normal') && table.Normal);
+  if (!hit) return { key: 'other', name: label || '-', long: label || '-', status: '', color: c.textSecondary, text: c.textSecondary, soft: c.elevated };
+  // Teks badge memakai tinta teks (kontras terjamin); warna kategori dipakai untuk titik/garis.
+  return { ...hit, text: c.text, soft: alpha(hit.color, theme.dark ? 0.2 : 0.14) };
 }

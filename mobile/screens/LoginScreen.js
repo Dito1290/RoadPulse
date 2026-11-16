@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -10,6 +10,15 @@ import { SigerCrown, TapisLine } from '../components/lampung';
 import { EyeIcon, GearIcon, LockIcon, UserIcon } from '../components/icons';
 import { loginRequest, registerRequest } from '../services/api';
 import HeroBackdrop from '../components/HeroBackdrop';
+import { PUBLIC_URL } from '../config';
+
+// Panduan singkat untuk pengguna baru (sama dengan panduan di halaman login web)
+const GUIDE_STEPS = [
+  ['Buat akun', 'Ketuk tab "Daftar", isi username (3–30 karakter) dan kata sandi (minimal 8 karakter), lalu ketuk "Daftar & masuk".'],
+  ['Masuk', 'Sudah punya akun? Isi username dan kata sandi pada tab "Masuk". Aplikasi akan mengingat akun Anda.'],
+  ['Foto jalan', 'Di Beranda, ketuk "Foto & analisis jalan", izinkan kamera & lokasi, lalu potret permukaan jalan.'],
+  ['Lihat hasil', 'Hasil tersimpan otomatis dan muncul di Ringkasan, Riwayat, peta, serta dashboard web.'],
+];
 
 const USERNAME_RE = /^[A-Za-z0-9_.]+$/;
 
@@ -22,7 +31,7 @@ const makeStyles = (t) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#0A1E1A' },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm, paddingHorizontal: t.spacing.xl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, flex: 1 },
-  brandMark: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#101827', borderWidth: 1, borderColor: 'rgba(212, 165, 55, 0.45)', alignItems: 'center', justifyContent: 'center' },
+  brandMark: { width: 42, height: 42, borderRadius: 12, backgroundColor: t.colors.brandMark, borderWidth: 1, borderColor: 'rgba(212, 165, 55, 0.45)', alignItems: 'center', justifyContent: 'center' },
   brandName: { fontSize: 18, fontWeight: '800', letterSpacing: -0.6, color: t.colors.heroText },
   brandSub: { fontSize: 10, fontWeight: '600', letterSpacing: 1.8, textTransform: 'uppercase', color: t.colors.heroTextSecondary },
   chip: {
@@ -83,6 +92,22 @@ const makeStyles = (t) => StyleSheet.create({
   footerText: { ...t.type.caption, fontSize: 13, color: t.colors.textSecondary, textAlign: 'center' },
   footerLink: { color: t.colors.accentText, fontWeight: '700' },
   tapis: { alignItems: 'center', marginTop: t.spacing.xl },
+  guide: {
+    marginHorizontal: t.spacing.lg, marginTop: t.spacing.lg, borderRadius: t.radius.xl,
+    backgroundColor: t.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border, overflow: 'hidden',
+  },
+  guideHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: t.spacing.lg, minHeight: 54 },
+  guideTitle: { ...t.type.bodyStrong, fontSize: 15, color: t.colors.text, flex: 1 },
+  guideToggle: { fontSize: 20, fontWeight: '700', color: t.colors.accentText, marginLeft: t.spacing.md },
+  guideBody: { paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.lg },
+  guideText: { ...t.type.caption, fontSize: 13, color: t.colors.textSecondary, lineHeight: 19 },
+  guideUrl: { marginVertical: t.spacing.md, padding: t.spacing.md, borderRadius: t.radius.md, backgroundColor: t.colors.elevated },
+  guideUrlLabel: { ...t.type.overline, color: t.colors.accentText, marginBottom: 2 },
+  guideUrlText: { fontSize: 14, fontWeight: '700', color: t.colors.text },
+  guideStep: { flexDirection: 'row', gap: t.spacing.md, marginTop: t.spacing.md },
+  guideNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: t.colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  guideNumText: { fontSize: 12, fontWeight: '800', color: t.colors.accentText },
+  guideStepTitle: { ...t.type.bodyStrong, fontSize: 14, color: t.colors.text },
 });
 
 // Perkiraan kekuatan kata sandi di perangkat (server tetap memvalidasi dengan aturan Django).
@@ -127,6 +152,7 @@ export default function LoginScreen({ host, apiConnected, onLoggedIn, onOpenSett
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const isRegister = mode === 'register';
   const copy = COPY[mode];
@@ -202,7 +228,7 @@ export default function LoginScreen({ host, apiConnected, onLoggedIn, onOpenSett
           {/* Bar atas: merek + status server */}
           <View style={[s.topBar, { paddingTop: insets.top + 10 }]}>
             <View style={s.brand}>
-              <View style={s.brandMark}><SigerCrown width={26} color={theme.colors.heritage} /></View>
+              <View style={s.brandMark}><SigerCrown width={26} color={theme.colors.siger} /></View>
               <View>
                 <Text style={s.brandName}>RoadPulse</Text>
                 <Text style={s.brandSub}>Bandar Lampung</Text>
@@ -379,6 +405,44 @@ export default function LoginScreen({ host, apiConnected, onLoggedIn, onOpenSett
                 </Text>
               </Text>
             </View>
+          </View>
+
+          {/* Panduan cara akses untuk pengguna baru */}
+          <View style={s.guide}>
+            <Pressable
+              style={s.guideHead}
+              onPress={() => setGuideOpen((v) => !v)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: guideOpen }}
+            >
+              <Text style={s.guideTitle}>Cara memakai RoadPulse</Text>
+              <Text style={s.guideToggle}>{guideOpen ? '−' : '+'}</Text>
+            </Pressable>
+            {guideOpen ? (
+              <View style={s.guideBody}>
+                <Text style={s.guideText}>
+                  RoadPulse sudah online. Akun yang sama bisa dipakai di aplikasi ini maupun di website, dari HP atau komputer mana pun
+                  selama ada internet.
+                </Text>
+                <Pressable style={s.guideUrl} onPress={() => Linking.openURL(PUBLIC_URL).catch(() => {})} accessibilityRole="link">
+                  <Text style={s.guideUrlLabel}>Versi web (ketuk untuk membuka)</Text>
+                  <Text style={s.guideUrlText}>{PUBLIC_URL.replace(/^https:\/\//, '')}</Text>
+                </Pressable>
+                {GUIDE_STEPS.map(([title, text], i) => (
+                  <View key={title} style={s.guideStep}>
+                    <View style={s.guideNum}><Text style={s.guideNumText}>{i + 1}</Text></View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.guideStepTitle}>{title}</Text>
+                      <Text style={s.guideText}>{text}</Text>
+                    </View>
+                  </View>
+                ))}
+                <Text style={[s.guideText, { marginTop: theme.spacing.md }]}>
+                  Status "Offline" di pojok kanan atas berarti HP belum terhubung ke server: periksa internet, lalu ketuk status
+                  tersebut untuk memeriksa alamat server.
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           <View style={s.tapis}><TapisLine color="#D4A537" count={22} opacity={0.45} /></View>

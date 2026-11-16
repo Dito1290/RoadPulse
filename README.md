@@ -216,12 +216,14 @@ Endpoint data **wajib login**: kirim header `Authorization: Token <token>` (toke
 | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|
 | GET | `/api/v1/` | Publik | Daftar endpoint |
-| POST | `/api/v1/auth/login/` | Publik | `{username, password}` → `{token, username}` (maks. 10/menit per IP) |
-| POST | `/api/v1/auth/register/` | Publik | `{username, password, password_confirm}` → `{token, username}` (201, maks. 5/jam per IP) |
+| POST | `/api/v1/auth/login/` | Publik | `{username, password}` → `{token, username, role, is_staff}` (maks. 10/menit per IP) |
+| POST | `/api/v1/auth/register/` | Publik | `{username, password, password_confirm}` → `{token, username, role: "user", is_staff: false}` (201, maks. 5/jam per IP; field lain diabaikan) |
 | POST | `/api/v1/auth/logout/` | Token | Mencabut token di server (204) |
+| GET | `/api/v1/auth/me/` | Token | Identitas akun pemilik token: `username`, `role` (`admin`/`user`), `is_staff`, `email`, `full_name`, `avatar_url` |
+| POST / DELETE | `/api/v1/auth/me/avatar/` | Token | Unggah (`avatar`, JPEG/PNG maks. 5 MB; dipotong persegi 512 px, EXIF dibuang) / hapus foto profil sendiri |
 | POST | `/api/v1/classify/` | Token | Upload gambar (multipart) → klasifikasi (maks. 120/jam per akun) |
-| GET | `/api/v1/dashboard/stats/` | Token | Total, distribusi kelas, 5 inspeksi terbaru |
-| GET | `/api/v1/dashboard/history/?page=N` | Token | Riwayat, 10 per halaman |
+| GET | `/api/v1/dashboard/stats/` | Token | Total, distribusi kelas, 5 inspeksi terbaru, `daily_counts` (14 hari), `geotagged_count`, `low_confidence_count`, `average_confidence` |
+| GET | `/api/v1/dashboard/history/?page=N` | Token | Riwayat, 10 per halaman. Filter opsional: `q` (lokasi), `class_label`, `date_from`/`date_to` (YYYY-MM-DD), `confidence=low\|high` |
 | GET | `/api/v1/dashboard/map/` | Token | Titik inspeksi ber-GPS (maks. 1000) |
 | GET | `/privacy/` | Publik | Kebijakan Privasi |
 | GET | `/healthz/` | Publik | Cek kesehatan server & database |

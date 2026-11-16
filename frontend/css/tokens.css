@@ -1,0 +1,241 @@
+/* =========================================================
+   RoadPulse — design tokens terpusat (Light & Dark)
+   Dipakai dashboard (style.css) dan login (login.css).
+   Tema dipilih lewat <html data-theme="light|dark"> oleh js/theme.js.
+   Komponen TIDAK boleh menulis warna sendiri; selalu pakai token di bawah.
+   ========================================================= */
+:root {
+    color-scheme: light;
+
+    /* Identitas (tetap di kedua tema) */
+    --brand-green: #234d44;
+    --brand-teal: #2f7568;
+    --brand-mint: #9fd8c6;
+
+    /* Latar & permukaan */
+    --sage: #d3dfd7;                 /* latar luar */
+    --canvas: #f5f8f6;               /* container utama (off-white) */
+    --surface: #ffffff;              /* card */
+    --surface-2: #f1f5f3;            /* card sekunder / light gray */
+    --surface-hover: #fafcfb;
+    --gray: #dfe6e4;
+    --overlay: rgba(15, 23, 32, .45);
+    --sticky-bg: rgba(245, 248, 246, .96);
+
+    /* Ambient background */
+    --amb-base-1: #f7faf8;
+    --amb-base-2: #e6efe9;
+    --amb-glow-1: rgba(159, 216, 198, .55);   /* mint */
+    --amb-glow-2: rgba(47, 117, 104, .16);    /* teal */
+    --amb-glow-3: rgba(211, 223, 215, .9);    /* sage */
+    --amb-ring: rgba(47, 117, 104, .10);
+    --amb-video-opacity: 1;
+    --amb-video-filter: none;        /* filter pada video = berat tiap frame; warna diatur lewat tint saja */
+    /* lebih pekat di atas (area judul), lebih tipis di bawah agar video tetap jelas */
+    --amb-video-tint: linear-gradient(180deg, rgba(245, 248, 246, .86) 0%, rgba(243, 247, 245, .74) 16%, rgba(240, 246, 243, .40) 34%, rgba(232, 241, 236, .30) 100%);
+    --frame-1: #d7e3db;
+    --frame-2: #c6d8cd;
+
+    /* Aksen */
+    --primary: #234d44;              /* dark green */
+    --primary-ink: #163f36;
+    --on-primary: #ffffff;
+    --teal: #2f7568;                 /* teks/ikon aksen */
+    --mint: #9fd8c6;
+    --mint-soft: #e3f3ed;
+    --on-mint: #163f36;              /* teks di atas latar mint (kedua tema) */
+    --focus: #2f7568;
+
+    /* Sidebar */
+    --sidebar: #1d4037;
+    --sidebar-border: transparent;
+    --sidebar-text: #cfe3dc;
+    --sidebar-hover: rgba(255, 255, 255, .08);
+    --sidebar-active-bg: #9fd8c6;
+    --sidebar-active-fg: #163f36;
+    --sidebar-logout: #f2c7c2;
+
+    /* Teks & garis */
+    --text: #0f1720;                 /* charcoal */
+    --text-soft: #4b5863;
+    --text-muted: #5d6a74;           /* ≥ 4.5:1 di atas putih & surface-2 */
+    --line: rgba(16, 25, 19, .08);
+    --line-strong: rgba(16, 25, 19, .15);
+
+    /* Status (selalu disertai ikon/label) */
+    --danger: #b43f38;
+    --danger-soft: #fbe9e7;
+    --warning: #8a5e00;
+    --warning-soft: #fbf1dc;
+    --success: #1f7a5a;
+    --success-soft: #e3f3ed;
+
+    /* Kategori kerusakan (palet tervalidasi CVD; sama dengan app mobile) */
+    --c-pothole: #d99a2b;
+    --c-crack: #c4554d;
+    --c-erosion: #6b4c9a;
+    --c-normal: #2a8d6a;
+    --c-pothole-soft: #fbf0dc;  --c-pothole-ink: #8a5e00;
+    --c-crack-soft: #f8e5e3;    --c-crack-ink: #9a3b34;
+    --c-erosion-soft: #ece6f4;  --c-erosion-ink: #6b4c9a;
+
+    /* Hero card (foto Tugu Adipura + overlay hijau tua) */
+    --hero-bg: #234d44;
+    --hero-text: #ffffff;
+    --hero-text-soft: rgba(255, 255, 255, .78);
+    --hero-text-muted: rgba(255, 255, 255, .64);
+    --hero-overlay-1: rgba(22, 58, 50, .96);
+    --hero-overlay-2: rgba(29, 70, 60, .78);
+    --hero-overlay-3: rgba(35, 77, 68, .15);
+    --hero-glow: rgba(159, 216, 198, .35);
+    --hero-photo-opacity: .62;
+    --hero-chip-bg: rgba(159, 216, 198, .16);
+    --hero-ghost-bg: rgba(255, 255, 255, .1);
+    --hero-ghost-border: rgba(255, 255, 255, .25);
+
+    /* Grafik */
+    --chart-a: #234d44;              /* seri utama (rusak) */
+    --chart-b: #9fd8c6;              /* seri kedua (normal) */
+    --chart-grid: rgba(16, 25, 19, .06);
+    --chart-text: #6f7c86;
+    --tooltip-bg: #0f1720;
+    --tooltip-fg: #ffffff;
+
+    /* Peta */
+    --map-tile-filter: none;
+
+    /* Bayangan */
+    --shadow: 0 1px 2px rgba(12, 25, 20, .04), 0 8px 28px rgba(12, 25, 20, .05);
+    --shadow-hover: 0 2px 4px rgba(12, 25, 20, .05), 0 16px 36px rgba(12, 25, 20, .1);
+    --shadow-frame: 0 30px 80px rgba(23, 51, 43, .12);
+    --shadow-modal: 0 30px 70px rgba(12, 25, 20, .3);
+
+    /* Skeleton */
+    --skeleton-1: #e7eeea;
+    --skeleton-2: #f5f8f6;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --sage: #08110e;
+    --canvas: #0d1915;
+    --surface: #13221d;
+    --surface-2: #1a2c26;
+    --surface-hover: #172923;
+    --gray: #22362f;
+    --overlay: rgba(2, 8, 6, .62);
+    --sticky-bg: rgba(13, 25, 21, .96);
+
+    --amb-base-1: #0d1a16;
+    --amb-base-2: #0a1411;
+    --amb-glow-1: rgba(95, 183, 160, .16);
+    --amb-glow-2: rgba(47, 117, 104, .22);
+    --amb-glow-3: rgba(159, 216, 198, .07);
+    --amb-ring: rgba(159, 216, 198, .07);
+    --amb-video-opacity: 1;
+    --amb-video-filter: none;
+    --amb-video-tint: linear-gradient(180deg, rgba(9, 22, 18, .84) 0%, rgba(10, 26, 21, .74) 16%, rgba(11, 28, 23, .56) 34%, rgba(13, 32, 27, .50) 100%);
+    --frame-1: #07100d;
+    --frame-2: #0b1813;
+
+    --primary: #9fd8c6;              /* tombol utama: mint di atas gelap */
+    --primary-ink: #b8e6d8;
+    --on-primary: #0b2620;
+    --teal: #7fcdb6;
+    --mint: #9fd8c6;
+    --mint-soft: rgba(159, 216, 198, .12);
+    --on-mint: #0b2620;
+    --focus: #9fd8c6;
+
+    --sidebar: #0f211c;
+    --sidebar-border: rgba(159, 216, 198, .08);
+    --sidebar-text: #a9c2b9;
+    --sidebar-hover: rgba(159, 216, 198, .08);
+    --sidebar-active-bg: #9fd8c6;
+    --sidebar-active-fg: #0b2620;
+    --sidebar-logout: #ef9d95;
+
+    --text: #e9f2ee;
+    --text-soft: #bccbc5;
+    --text-muted: #8fa39b;
+    --line: rgba(222, 240, 233, .07);
+    --line-strong: rgba(222, 240, 233, .14);
+
+    --danger: #ef8a82;
+    --danger-soft: rgba(217, 102, 93, .16);
+    --warning: #e8b656;
+    --warning-soft: rgba(227, 164, 64, .14);
+    --success: #5cc79e;
+    --success-soft: rgba(63, 174, 134, .16);
+
+    --c-pothole: #e3a440;
+    --c-crack: #d9665d;
+    --c-erosion: #9a7fd0;
+    --c-normal: #3fae86;
+    --c-pothole-soft: rgba(227, 164, 64, .14);  --c-pothole-ink: #e8b656;
+    --c-crack-soft: rgba(217, 102, 93, .15);    --c-crack-ink: #ef8a82;
+    --c-erosion-soft: rgba(154, 127, 208, .16); --c-erosion-ink: #b9a3e6;
+
+    --hero-bg: #12302a;
+    --hero-text: #f1f8f5;
+    --hero-text-soft: rgba(241, 248, 245, .76);
+    --hero-text-muted: rgba(241, 248, 245, .6);
+    --hero-overlay-1: rgba(10, 30, 25, .97);
+    --hero-overlay-2: rgba(14, 40, 34, .82);
+    --hero-overlay-3: rgba(18, 48, 42, .3);
+    --hero-glow: rgba(159, 216, 198, .22);
+    --hero-photo-opacity: .45;
+    --hero-chip-bg: rgba(159, 216, 198, .14);
+    --hero-ghost-bg: rgba(255, 255, 255, .06);
+    --hero-ghost-border: rgba(255, 255, 255, .18);
+
+    --chart-a: #9fd8c6;              /* rusak: mint */
+    --chart-b: #3d8f7f;              /* normal: teal */
+    --chart-grid: rgba(222, 240, 233, .07);
+    --chart-text: #8fa39b;
+    --tooltip-bg: #22362f;
+    --tooltip-fg: #e9f2ee;
+
+    /* Tile OpenStreetMap yang sama, digelapkan dengan filter CSS (provider tidak diganti) */
+    --map-tile-filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.4);
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 30px rgba(0, 0, 0, .25);
+    --shadow-hover: 0 2px 6px rgba(0, 0, 0, .3), 0 18px 40px rgba(0, 0, 0, .38);
+    --shadow-frame: 0 30px 90px rgba(0, 0, 0, .55);
+    --shadow-modal: 0 30px 80px rgba(0, 0, 0, .6);
+
+    --skeleton-1: #1a2c26;
+    --skeleton-2: #22382f;
+}
+
+/* Transisi tema: aktif sebentar saja ketika tema diganti (bukan permanen, agar ringan) */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+    transition: background-color .32s ease, border-color .32s ease, color .32s ease, fill .32s ease, stroke .32s ease, box-shadow .32s ease !important;
+}
+
+/* Theme switcher (Sun / Moon / Monitor) — dipakai di header, pengaturan, dan login */
+.theme-switch {
+    position: relative; display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+}
+.theme-switch::before {
+    content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--ts-w, 36px); border-radius: 999px;
+    background: var(--primary); transform: translateX(var(--ts-x, 0)); transition: transform .28s cubic-bezier(.3, .7, .2, 1);
+}
+.theme-switch button {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 36px; height: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: none;
+    color: var(--text-muted); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; transition: color .2s;
+}
+.theme-switch button:hover { color: var(--text); }
+.theme-switch button[aria-checked="true"] { color: var(--on-primary); }
+.theme-switch svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.theme-switch .ts-label { display: none; }
+.theme-switch.labeled button { padding: 0 14px; }
+.theme-switch.labeled .ts-label { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-anim, html.theme-anim * { transition: none !important; }
+    .theme-switch::before { transition: none; }
+}

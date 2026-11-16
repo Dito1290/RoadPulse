@@ -131,6 +131,7 @@ form.addEventListener('submit', async (e) => {
         try { data = await res.json(); } catch (_) { /* respons bukan JSON */ }
 
         if (res.ok && data.token) {
+            clearSession(); // buang sisa sesi akun sebelumnya
             localStorage.setItem('rp_token', data.token);
             localStorage.setItem('rp_username', data.username || username);
             window.location.href = 'index.html';
@@ -140,9 +141,22 @@ form.addEventListener('submit', async (e) => {
         Object.entries(fields).forEach(([k, v]) => helps[k] && setHelp(k, Array.isArray(v) ? v[0] : String(v), 'err'));
         if (!Object.keys(fields).length) showError(data.error || `Permintaan gagal (HTTP ${res.status}). Coba lagi.`);
     } catch (err) {
-        showError('Tidak bisa terhubung ke server. Pastikan backend sudah berjalan (./start.sh).');
+        showError('Tidak bisa terhubung ke server. Periksa koneksi internet Anda, lalu coba lagi beberapa saat lagi.');
     } finally {
         loginBtn.disabled = false;
         loginBtn.textContent = c.cta;
     }
+});
+
+// Tombol "Salin" pada panduan cara akses
+const copyBtn = $('copyUrl');
+if (copyBtn) copyBtn.addEventListener('click', async () => {
+    const url = $('siteUrl').textContent.trim();
+    try {
+        await navigator.clipboard.writeText(url);
+        copyBtn.textContent = 'Tersalin';
+    } catch (_) {
+        copyBtn.textContent = 'Salin manual';
+    }
+    setTimeout(() => { copyBtn.textContent = 'Salin'; }, 2000);
 });

@@ -28,7 +28,6 @@ let selectedCapturedAt = null;
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
-    loadDashboard();
 });
 
 function setupEventListeners() {
@@ -80,20 +79,8 @@ function setupEventListeners() {
         }
     });
 
-    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
-        // Cabut token di server juga; tetap keluar walaupun server tidak terjangkau.
-        const token = localStorage.getItem('rp_token');
-        if (token) {
-            try {
-                await fetch(`${API_BASE_URL}/auth/logout/`, { method: 'POST', headers: { Authorization: `Token ${token}` } });
-            } catch (_) {}
-        }
-        localStorage.removeItem('rp_token');
-        window.location.replace('login.html');
-    });
-
     document.getElementById('startDetectionBtn').addEventListener('click', () => {
-        document.getElementById('upload-section').scrollIntoView({ behavior: 'smooth' });
+        location.hash = '#deteksi';
     });
     
 }
@@ -249,7 +236,7 @@ async function classifyImage() {
     } catch (error) {
         console.error('Klasifikasi gagal:', error);
         uploadMessage.textContent = error instanceof TypeError
-            ? 'Tidak dapat terhubung ke server. Pastikan backend berjalan (./start.sh).'
+            ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.'
             : (error.message || 'Klasifikasi gagal. Coba lagi.');
     } finally {
         loading.style.display = 'none';
@@ -302,5 +289,5 @@ function displayResult(result) {
 
     // Show result section
     resultSection.style.display = 'block';
-    resultSection.scrollIntoView({ behavior: 'smooth' });
+    resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }

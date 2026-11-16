@@ -1,211 +1,469 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RoadPulse - Deteksi Kerusakan Jalan</title>
+    <title>RoadPulse - Dashboard Monitoring Jalan</title>
+    <!-- Tema dipasang sebelum halaman digambar (tanpa kedipan) -->
+    <script src="js/theme.js?v=1"></script>
     <script>try { if (!localStorage.getItem('rp_token')) location.replace('login.html'); } catch (_) {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+    <link rel="stylesheet" href="css/tokens.css?v=6">
+    <link rel="stylesheet" href="css/style.css?v=16">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 </head>
-<body>
-    <div class="page-shell">
-        <header class="topbar">
-            <div class="brand-block">
-                <div class="brand-mark">RP</div>
-                <div class="brand-meta">
-                    <div class="brand-name">RoadPulse</div>
-                    <div class="brand-sub">BANDAR LAMPUNG</div>
+<body class="loading-data">
+    <!-- Ikon garis 24px (satu gaya untuk seluruh dashboard) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+        <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M13 10l2 2-2 2"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+        <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.5 18a9 9 0 1 1 17 0"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+        <symbol id="i-pothole" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="4"/><path d="M7 13.5c1.5-1 3-1.3 5-1.3s3.5.3 5 1.3"/><path d="M4 10l2-2M20 10l-2-2"/></symbol>
+        <symbol id="i-crack" viewBox="0 0 24 24"><path d="M12 2 9.5 8l4 3-3 4 2.5 3-2 4"/><path d="M13.5 11 18 9M10.5 15 6 16"/></symbol>
+        <symbol id="i-erosion" viewBox="0 0 24 24"><path d="M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M3 12c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M3 7h18"/></symbol>
+        <symbol id="i-road" viewBox="0 0 24 24"><path d="M5 21 9 3M19 21 15 3M12 4v2M12 10v3M12 17v3"/></symbol>
+        <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+        <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+        <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8M15 17h6v-6"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    </svg>
+
+    <div class="frame">
+        <div class="app" id="app">
+            <!-- Ambient background (dekoratif) -->
+            <div class="ambient" aria-hidden="true"><video class="amb-video" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video><span class="amb-tint"></span><span class="amb a1"></span><span class="amb a2"></span><span class="amb a3"></span></div>
+            <!-- ============ SIDEBAR (gelap, vertikal, membulat) ============ -->
+            <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+                <div class="sb-head">
+                    <a class="brand" href="#ringkasan" title="RoadPulse · Bandar Lampung">
+                        <span class="brand-mark">RP</span>
+                        <span class="brand-meta"><b>RoadPulse</b><small>BANDAR LAMPUNG</small></span>
+                    </a>
+                    <button class="sb-close" id="closeSidebarBtn" type="button" aria-label="Tutup menu"><svg><use href="#i-x"/></svg></button>
                 </div>
-            </div>
 
-            <nav class="main-nav" aria-label="Main navigation">
-                <a href="#dashboard-section">Ringkasan</a>
-                <a href="#upload-section">Deteksi jalan</a>
-                <a href="#map-section">Peta</a>
-                <a href="#history-section">Riwayat</a>
-            </nav>
+                <nav class="sb-nav">
+                    <a href="#ringkasan" data-route="ringkasan"><svg><use href="#i-grid"/></svg><span>Ringkasan</span></a>
+                    <a href="#deteksi" data-route="deteksi"><svg><use href="#i-scan"/></svg><span>Deteksi Jalan</span></a>
+                    <a href="#peta" data-route="peta"><svg><use href="#i-map"/></svg><span>Peta</span></a>
+                    <a href="#riwayat" data-route="riwayat"><svg><use href="#i-list"/></svg><span>Riwayat</span></a>
+                    <a href="#laporan" data-route="laporan"><svg><use href="#i-folder"/></svg><span>Manajemen Laporan</span></a>
+                    <!-- Hanya untuk akun is_staff (dari /auth/me/); API /users/ tetap menolak pengguna biasa -->
+                    <a href="#pengguna" data-route="pengguna" data-admin-only hidden><svg><use href="#i-users"/></svg><span>Pengguna</span></a>
+                    <a href="#pengaturan" data-route="pengaturan"><svg><use href="#i-gear"/></svg><span>Pengaturan</span></a>
+                </nav>
 
-            <div class="top-actions">
-                <div class="status-pill" id="apiStatus" role="status" aria-live="polite">
-                    <span class="dot"></span> Memeriksa API
+                <div class="sb-foot">
+                    <div class="theme-switch sb-theme" data-theme-switch></div>
+                    <button class="sb-toggle" id="collapseBtn" type="button" aria-label="Tampilkan label menu"><svg><use href="#i-expand"/></svg><span>Perkecil</span></button>
+                    <a class="sb-user" href="#pengaturan" title="Pengaturan akun">
+                        <span class="avatar" data-user-initial>·</span>
+                        <span class="sb-user-meta"><strong data-user-name>Memuat akun…</strong><small data-user-role-text></small></span>
+                    </a>
+                    <button class="sb-logout" type="button" data-logout title="Keluar"><svg><use href="#i-logout"/></svg><span>Keluar</span></button>
                 </div>
-                <a class="mini-btn secondary" href="http://localhost:8000/admin/" data-api-href="/admin/" target="_blank" rel="noreferrer">Admin</a>
-                <button class="mini-btn live" id="downloadReportBtn" type="button" disabled>Unduh CSV</button>
-                <button class="mini-btn secondary" id="logoutBtn" type="button">Keluar</button>
+            </aside>
+            <div class="sb-backdrop" id="sidebarBackdrop" hidden></div>
+
+            <!-- ============ KONTEN UTAMA ============ -->
+            <div class="main">
+                <header class="page-head">
+                    <button class="icon-btn menu-btn" id="openSidebarBtn" type="button" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+                    <div class="ph-text">
+                        <span class="ph-eyebrow" id="crumbCurrent">Ringkasan</span>
+                        <h1 id="pageTitle">Pantau Jaringan Jalan Anda</h1>
+                        <p id="pageDesc">Kelola kondisi jalan, deteksi kerusakan, dan pantau laporan infrastruktur di seluruh Bandar Lampung.</p>
+                    </div>
+                    <div class="ph-actions">
+                        <div class="status-pill" id="apiStatus" role="status" aria-live="polite"><span class="dot"></span> Memeriksa API</div>
+                        <div class="theme-switch" data-theme-switch></div>
+                        <a class="icon-btn" href="#pengaturan" title="Pengaturan" aria-label="Pengaturan"><svg><use href="#i-gear"/></svg></a>
+                        <a class="btn btn-primary" href="#deteksi" id="createReportBtn"><svg><use href="#i-plus"/></svg>Buat Laporan</a>
+                    </div>
+                </header>
+
+                <!-- Navigation pills (isi bergantung halaman; setiap pill punya fungsi nyata) -->
+                <nav class="pills" id="pagePills" aria-label="Sub-navigasi"></nav>
+
+                <main class="content">
+                    <!-- ================= RINGKASAN ================= -->
+                    <section class="view" data-view="ringkasan" id="dashboard-section">
+                        <!-- Overview: bento grid -->
+                        <div class="subview" data-sub="overview">
+                            <div class="bento">
+                                <article class="card highlight" style="grid-area: hl">
+                                    <div class="hl-bg" aria-hidden="true"></div>
+                                    <div class="hl-body">
+                                        <span class="hl-tag"><svg><use href="#i-shield"/></svg>Road Intelligence</span>
+                                        <h2>Halo, <span data-user-name>…</span></h2>
+                                        <p>Deteksi kerusakan jalan berbasis AI dan pemantauan infrastruktur Kota Bandar Lampung.</p>
+                                        <ul class="hl-stats">
+                                            <li><b id="hlGeo">–</b><span>laporan ber-GPS</span></li>
+                                            <li><b id="hlConf">–</b><span>rata-rata keyakinan AI</span></li>
+                                            <li><b id="hlWeek">–</b><span>laporan 7 hari terakhir</span></li>
+                                        </ul>
+                                        <div class="hl-actions">
+                                            <button class="btn btn-mint" id="startDetectionBtn" type="button"><svg><use href="#i-scan"/></svg>Mulai deteksi</button>
+                                            <a class="btn btn-ghost-light" href="#peta"><svg><use href="#i-map"/></svg>Lihat peta</a>
+                                        </div>
+                                    </div>
+                                </article>
+
+                                <article class="card stat total" style="grid-area: total">
+                                    <div class="stat-top"><span class="stat-ic"><svg><use href="#i-road"/></svg></span><span class="stat-name">Total Laporan</span></div>
+                                    <strong id="totalInspections">–</strong>
+                                    <div class="stat-foot"><span class="delta" data-delta="total"></span></div>
+                                    <span class="spark-cap">Laporan per hari · 14 hari terakhir</span>
+                                    <div class="spark-wrap"><canvas id="sparkTotal" aria-hidden="true"></canvas></div>
+                                </article>
+                                <article class="card stat pothole" style="grid-area: s1">
+                                    <div class="stat-top"><span class="stat-ic"><svg><use href="#i-pothole"/></svg></span><span class="stat-name">Jalan Berlubang</span></div>
+                                    <strong id="potholeCount">–</strong>
+                                    <div class="stat-foot"><span class="delta" data-delta="Pothole"></span><span class="share" data-share="Pothole"></span></div>
+                                    <div class="meter"><i data-meter="Pothole"></i></div>
+                                </article>
+                                <article class="card stat crack" style="grid-area: s2">
+                                    <div class="stat-top"><span class="stat-ic"><svg><use href="#i-crack"/></svg></span><span class="stat-name">Retakan Jalan</span></div>
+                                    <strong id="crackCount">–</strong>
+                                    <div class="stat-foot"><span class="delta" data-delta="Crack"></span><span class="share" data-share="Crack"></span></div>
+                                    <div class="meter"><i data-meter="Crack"></i></div>
+                                </article>
+                                <article class="card stat erosion" style="grid-area: s3">
+                                    <div class="stat-top"><span class="stat-ic"><svg><use href="#i-erosion"/></svg></span><span class="stat-name">Erosi Permukaan</span></div>
+                                    <strong id="erosionCount">–</strong>
+                                    <div class="stat-foot"><span class="delta" data-delta="Surface Erosion"></span><span class="share" data-share="Surface Erosion"></span></div>
+                                    <div class="meter"><i data-meter="Surface Erosion"></i></div>
+                                </article>
+
+                                <!-- Quick access: semua mengarah ke fitur yang ada -->
+                                <div class="quick" style="grid-area: quick">
+                                    <a class="qa" href="#riwayat"><span class="qa-ic"><svg><use href="#i-list"/></svg></span><span class="qa-text"><b>Laporan Terbaru</b><small id="qaRecent">Memuat…</small></span><svg class="qa-arrow"><use href="#i-arrow"/></svg></a>
+                                    <a class="qa" href="#peta"><span class="qa-ic"><svg><use href="#i-pin"/></svg></span><span class="qa-text"><b>Lokasi Kerusakan</b><small id="qaGeo">Memuat…</small></span><svg class="qa-arrow"><use href="#i-arrow"/></svg></a>
+                                    <a class="qa warn" href="#laporan?confidence=low"><span class="qa-ic"><svg><use href="#i-alert"/></svg></span><span class="qa-text"><b>Perlu Dicek Ulang</b><small id="qaLow">Memuat…</small></span><svg class="qa-arrow"><use href="#i-arrow"/></svg></a>
+                                    <a class="qa" href="#ringkasan/aktivitas"><span class="qa-ic"><svg><use href="#i-activity"/></svg></span><span class="qa-text"><b>Aktivitas Terbaru</b><small id="qaActivity">Memuat…</small></span><svg class="qa-arrow"><use href="#i-arrow"/></svg></a>
+                                    <a class="qa" href="#ringkasan/kualitas"><span class="qa-ic"><svg><use href="#i-gauge"/></svg></span><span class="qa-text"><b>Kualitas Data</b><small id="qaQuality">Memuat…</small></span><svg class="qa-arrow"><use href="#i-arrow"/></svg></a>
+                                </div>
+
+                                <!-- Grafik besar -->
+                                <article class="card chart-card" style="grid-area: chart">
+                                    <header class="card-head">
+                                        <div><h3>Statistik Pemantauan Jalan</h3><p id="chartSub">Jumlah laporan per tanggal</p></div>
+                                        <div class="chart-tools">
+                                            <div class="seg" role="tablist" aria-label="Jenis grafik">
+                                                <button type="button" class="active" data-chart-mode="date" role="tab" aria-selected="true">Per tanggal</button>
+                                                <button type="button" data-chart-mode="class" role="tab" aria-selected="false">Per kategori</button>
+                                            </div>
+                                            <label class="select-wrap"><span class="sr-only">Periode</span>
+                                                <select id="periodSelect">
+                                                    <option value="7">7 hari</option>
+                                                    <option value="14" selected>14 hari</option>
+                                                    <option value="30">30 hari</option>
+                                                    <option value="90">90 hari</option>
+                                                </select>
+                                            </label>
+                                        </div>
+                                    </header>
+                                    <ul class="chart-legend" id="chartLegend"></ul>
+                                    <div class="chart-box tall"><canvas id="trendChart" aria-label="Grafik statistik pemantauan jalan"></canvas></div>
+                                    <p class="empty" id="trendEmpty" hidden>Belum ada laporan pada periode ini.</p>
+                                </article>
+                            </div>
+                        </div>
+
+                        <!-- Kerusakan -->
+                        <div class="subview" data-sub="kerusakan" hidden>
+                            <div class="grid-2">
+                                <article class="card">
+                                    <header class="card-head"><div><h3>Komposisi Kondisi Jalan</h3><p>Hasil klasifikasi AI dari seluruh laporan</p></div></header>
+                                    <div class="donut-wrap">
+                                        <div class="chart-box donut"><canvas id="distributionChart" aria-label="Grafik komposisi kondisi jalan"></canvas>
+                                            <div class="donut-center"><strong id="donutTotal">–</strong><span>laporan</span></div>
+                                        </div>
+                                        <ul class="legend" id="distributionLegend"></ul>
+                                    </div>
+                                    <p class="empty" id="distributionEmpty" hidden>Belum ada data klasifikasi.</p>
+                                </article>
+                                <article class="card">
+                                    <header class="card-head"><div><h3>Rincian per Kategori</h3><p>Klik untuk membuka laporan kategori tersebut</p></div></header>
+                                    <div class="cat-list" id="categoryList"></div>
+                                </article>
+                            </div>
+                        </div>
+
+                        <!-- Lokasi -->
+                        <div class="subview" data-sub="lokasi" hidden>
+                            <div class="grid-2">
+                                <article class="card">
+                                    <header class="card-head"><div><h3>Lokasi dengan Laporan Terbanyak</h3><p>Dikelompokkan dari nama lokasi laporan ber-GPS</p></div><a class="link-btn" href="#peta">Buka peta</a></header>
+                                    <ol class="loc-list" id="topLocations"><li class="empty">Memuat…</li></ol>
+                                </article>
+                                <article class="card">
+                                    <header class="card-head"><div><h3>Cakupan Lokasi</h3><p>Kelengkapan data GPS laporan</p></div></header>
+                                    <div class="coverage" id="coverage"></div>
+                                </article>
+                            </div>
+                        </div>
+
+                        <!-- Aktivitas -->
+                        <div class="subview" data-sub="aktivitas" hidden>
+                            <article class="card">
+                                <header class="card-head"><div><h3>Aktivitas Terbaru</h3><p>10 laporan terakhir dari seluruh pengguna</p></div><a class="link-btn" href="#riwayat">Lihat semua</a></header>
+                                <ul class="activity" id="recentActivity"><li class="empty">Memuat aktivitas…</li></ul>
+                            </article>
+                        </div>
+
+                        <!-- Kualitas data -->
+                        <div class="subview" data-sub="kualitas" hidden>
+                            <div class="grid-3">
+                                <article class="card metric"><span class="stat-ic"><svg><use href="#i-pin"/></svg></span><b id="geoCount">–</b><span>laporan memiliki titik GPS</span><div class="meter"><i id="geoMeter"></i></div></article>
+                                <article class="card metric"><span class="stat-ic"><svg><use href="#i-gauge"/></svg></span><b id="avgConfidence">–</b><span>rata-rata keyakinan model AI</span><div class="meter"><i id="confMeter"></i></div></article>
+                                <article class="card metric warn"><span class="stat-ic"><svg><use href="#i-alert"/></svg></span><b id="lowConfCount">–</b><span>perlu dicek ulang (keyakinan &lt; 50%)</span><a class="link-btn" href="#laporan?confidence=low">Tinjau laporan →</a></article>
+                            </div>
+                            <p class="note"><svg><use href="#i-info"/></svg>Status verifikasi &amp; penanganan laporan belum dicatat oleh sistem, sehingga belum ditampilkan. Semua angka dihitung server dari data laporan asli.</p>
+                        </div>
+                    </section>
+
+                    <!-- ================= DETEKSI ================= -->
+                    <section class="view" data-view="deteksi" id="upload-section" hidden>
+                        <div class="grid-detect">
+                            <article class="card">
+                                <header class="card-head"><div><h3>Unggah Foto Jalan</h3><p>GPS &amp; waktu dibaca otomatis dari EXIF foto bila tersedia</p></div></header>
+                                <div class="upload-area" id="uploadArea">
+                                    <div class="upload-placeholder">
+                                        <span class="upload-ic"><svg><use href="#i-camera"/></svg></span>
+                                        <p><strong>Seret foto ke sini</strong> atau klik untuk memilih</p>
+                                        <small>JPEG/PNG, maksimal 10 MB</small>
+                                        <input type="file" id="fileInput" accept="image/jpeg,image/png" capture="environment" hidden>
+                                    </div>
+                                    <div class="preview-area" id="previewArea" style="display: none;">
+                                        <img id="previewImage" src="" alt="Pratinjau foto jalan">
+                                        <button class="btn btn-secondary" id="changeImageBtn" type="button">Ganti foto</button>
+                                    </div>
+                                </div>
+                                <div class="capture-details" id="captureDetails" hidden>
+                                    <div><span>Waktu foto</span><strong id="photoCapturedAt">Belum diketahui</strong></div>
+                                    <div><span>Lokasi foto</span><strong id="photoLocation">GPS belum diambil</strong></div>
+                                    <button class="btn btn-secondary sm" id="getLocationBtn" type="button"><svg><use href="#i-pin"/></svg>Ambil lokasi GPS</button>
+                                </div>
+                                <button class="btn btn-primary block" id="classifyBtn" type="button" disabled><svg><use href="#i-scan"/></svg>Analisis foto</button>
+                                <p class="upload-message" id="uploadMessage" role="status" aria-live="polite"></p>
+                                <div class="loading" id="loading" style="display: none;"><div class="spinner"></div><p>Menganalisis gambar…</p></div>
+                            </article>
+                            <div class="side-stack">
+                                <article class="card result-section" id="resultSection" style="display: none;">
+                                    <header class="card-head"><div><h3>Hasil Klasifikasi</h3><p>Tersimpan otomatis ke riwayat</p></div></header>
+                                    <div class="result-card" id="resultCard">
+                                        <div class="result-label" id="resultLabel"></div>
+                                        <div class="result-confidence" id="resultConfidence"></div>
+                                        <div class="result-meta" id="resultMeta"></div>
+                                        <div class="result-location" id="resultLocation"></div>
+                                        <div class="result-warning" id="resultWarning" role="alert" hidden></div>
+                                    </div>
+                                </article>
+                                <article class="card highlight small">
+                                    <div class="hl-body">
+                                        <span class="hl-tag"><svg><use href="#i-info"/></svg>Tips foto yang baik</span>
+                                        <ul class="tips">
+                                            <li>Ambil foto dekat ke permukaan jalan, kerusakan di tengah bingkai.</li>
+                                            <li>Pastikan cukup terang dan tidak buram.</li>
+                                            <li>Aktifkan lokasi agar laporan tampil di peta.</li>
+                                        </ul>
+                                    </div>
+                                </article>
+                                <article class="card">
+                                    <header class="card-head"><div><h3>Kategori yang Dideteksi</h3></div></header>
+                                    <div class="class-key col">
+                                        <span class="pothole"><i class="swatch"></i>Lubang — perlu perbaikan</span>
+                                        <span class="crack"><i class="swatch"></i>Retakan — perlu perbaikan</span>
+                                        <span class="erosion"><i class="swatch"></i>Erosi permukaan — perlu dipantau</span>
+                                        <span class="normal"><i class="swatch"></i>Normal — kondisi baik</span>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ================= PETA ================= -->
+                    <section class="view" data-view="peta" id="map-section" hidden>
+                        <article class="card map-card">
+                            <header class="card-head">
+                                <div><h3>Lokasi Foto Jalan</h3><p class="map-status" id="mapStatus" role="status">Memuat titik lokasi...</p></div>
+                                <div class="class-key">
+                                    <span class="pothole"><i class="swatch"></i>Lubang</span>
+                                    <span class="crack"><i class="swatch"></i>Retakan</span>
+                                    <span class="erosion"><i class="swatch"></i>Erosi</span>
+                                    <span class="normal"><i class="swatch"></i>Normal</span>
+                                </div>
+                            </header>
+                            <div id="inspectionMap" aria-label="Peta lokasi foto inspeksi jalan Bandar Lampung"></div>
+                            <p class="map-attribution">Peta © OpenStreetMap contributors</p>
+                        </article>
+                    </section>
+
+                    <!-- ================= RIWAYAT (galeri) ================= -->
+                    <section class="view" data-view="riwayat" id="history-section" hidden>
+                        <div class="toolbar">
+                            <p id="historySummary" role="status">Memuat riwayat...</p>
+                            <div class="pager">
+                                <button class="btn btn-secondary sm" id="historyPrevious" type="button" disabled aria-label="Halaman sebelumnya">Sebelumnya</button>
+                                <span id="historyPageLabel">Halaman 1</span>
+                                <button class="btn btn-secondary sm" id="historyNext" type="button" disabled aria-label="Halaman berikutnya">Berikutnya</button>
+                            </div>
+                        </div>
+                        <div class="gallery" id="historyGallery"><div class="empty">Memuat riwayat…</div></div>
+                    </section>
+
+                    <!-- ================= MANAJEMEN LAPORAN ================= -->
+                    <section class="view" data-view="laporan" hidden>
+                        <article class="card">
+                            <form class="filters" id="reportFilters">
+                                <label class="search"><svg><use href="#i-search"/></svg><span class="sr-only">Cari lokasi</span><input type="search" id="fQuery" placeholder="Cari nama jalan atau daerah"></label>
+                                <label><span>Dari</span><input type="date" id="fFrom"></label>
+                                <label><span>Sampai</span><input type="date" id="fTo"></label>
+                                <label><span>Keyakinan AI</span>
+                                    <select id="fConfidence"><option value="">Semua</option><option value="low">Perlu dicek ulang (&lt; 50%)</option><option value="high">Keyakinan ≥ 50%</option></select>
+                                </label>
+                                <button class="btn btn-secondary sm" type="reset" id="fReset">Atur ulang</button>
+                                <button class="btn btn-primary sm" type="button" id="downloadReportBtn"><svg><use href="#i-download"/></svg>Unduh CSV</button>
+                            </form>
+                            <p class="table-sum" id="reportSummary" role="status">Memuat laporan…</p>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead><tr><th>ID</th><th>Foto</th><th>Kategori</th><th>Keyakinan</th><th>Lokasi</th><th>Waktu analisis</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+                                    <tbody id="historyTableBody"><tr><td colspan="7">Memuat laporan…</td></tr></tbody>
+                                </table>
+                            </div>
+                            <div class="pager end">
+                                <button class="btn btn-secondary sm" id="reportPrev" type="button" disabled>Sebelumnya</button>
+                                <span id="reportPage">Halaman 1</span>
+                                <button class="btn btn-secondary sm" id="reportNext" type="button" disabled>Berikutnya</button>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- ================= PENGGUNA (admin) ================= -->
+                    <section class="view" data-view="pengguna" hidden>
+                        <article class="card" id="usersCard">
+                            <header class="card-head"><div><h3>Daftar Pengguna</h3><p id="usersSub">Memuat…</p></div>
+                                <a class="btn btn-secondary sm" href="/admin/auth/user/" data-api-href="/admin/auth/user/" target="_blank" rel="noreferrer"><svg><use href="#i-external"/></svg>Kelola di Django Admin</a>
+                            </header>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead><tr><th>Pengguna</th><th>Role</th><th>Email</th><th>Terdaftar</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+                                    <tbody id="usersBody"><tr><td colspan="6">Memuat…</td></tr></tbody>
+                                </table>
+                            </div>
+                        </article>
+                        <div class="card denied" id="usersDenied" hidden>
+                            <span class="stat-ic"><svg><use href="#i-lock"/></svg></span>
+                            <h3>Akses khusus administrator</h3>
+                            <p>Akun Anda tidak memiliki izin untuk melihat daftar pengguna.</p>
+                        </div>
+                    </section>
+
+                    <!-- ================= PENGATURAN ================= -->
+                    <section class="view" data-view="pengaturan" hidden>
+                        <div class="grid-profile">
+                            <article class="card profile-card" id="set-profil">
+                                <div class="avatar-edit">
+                                    <span class="avatar xl" data-user-initial>·</span>
+                                    <label class="avatar-cam" for="avatarInput" title="Ganti foto profil"><svg><use href="#i-camera"/></svg><span class="sr-only">Ganti foto profil</span></label>
+                                    <input type="file" id="avatarInput" accept="image/jpeg,image/png" hidden>
+                                </div>
+                                <h3 data-user-name>Memuat akun…</h3>
+                                <p class="profile-sub" id="profileSub" hidden></p>
+                                <span class="role-badge" data-user-badge hidden></span>
+                                <div class="avatar-actions">
+                                    <label class="link-btn" for="avatarInput" role="button" tabindex="0">Ganti foto</label>
+                                    <button class="link-btn danger" type="button" id="avatarRemoveBtn" hidden>Hapus foto</button>
+                                </div>
+                                <p class="avatar-msg" id="avatarMsg" role="status" aria-live="polite"></p>
+                                <dl class="profile-dl">
+                                    <div><dt>Username</dt><dd id="profileUsername">–</dd></div>
+                                    <div id="profileEmailRow" hidden><dt>Email</dt><dd id="profileEmail">–</dd></div>
+                                    <div><dt>Role</dt><dd id="profileRole">–</dd></div>
+                                    <div><dt>Terdaftar sejak</dt><dd id="profileJoined">–</dd></div>
+                                </dl>
+                                <button class="btn btn-secondary block" type="button" data-logout><svg><use href="#i-logout"/></svg>Keluar dari akun</button>
+                            </article>
+                            <div class="side-stack">
+                                <article class="card" id="set-akses">
+                                    <header class="card-head"><div><h3>Hak Akses Akun</h3><p>Ditentukan server berdasarkan akun yang login</p></div></header>
+                                    <ul class="perm-list" id="permList"></ul>
+                                    <div class="admin-box" id="adminBox" hidden>
+                                        <p>Akun Anda memiliki hak administrator. Kelola pengguna dan data laporan melalui Django Admin.</p>
+                                        <a class="btn btn-primary sm" href="/admin/" data-api-href="/admin/" target="_blank" rel="noreferrer"><svg><use href="#i-shield"/></svg>Buka panel admin</a>
+                                    </div>
+                                </article>
+                                <article class="card" id="set-preferensi">
+                                    <header class="card-head"><div><h3>Preferensi Tampilan</h3><p>Disimpan di browser ini</p></div></header>
+                                    <div class="switch-row theme-row"><span><b>Tema tampilan</b><small>Terang, gelap, atau ikuti sistem perangkat</small></span><div class="theme-switch labeled" data-theme-switch></div></div>
+                                    <div class="switch-row theme-row"><span><b>Latar bergerak</b><small>Video jalan kota, gradien bergerak, atau diam. Otomatis diam bila perangkat meminta animasi minimal.</small></span>
+                                        <div class="seg bg-seg" role="radiogroup" aria-label="Latar bergerak">
+                                            <button type="button" role="radio" data-bg="video">Video jalan</button>
+                                            <button type="button" role="radio" data-bg="gradient">Gradien</button>
+                                            <button type="button" role="radio" data-bg="off">Diam</button>
+                                        </div>
+                                    </div>
+                                    <label class="switch-row"><span><b>Tampilkan label menu sidebar</b><small>Sidebar melebar dengan nama menu</small></span><input type="checkbox" id="prefSidebar"></label>
+                                </article>
+                                <article class="card">
+                                    <header class="card-head"><div><h3>Tentang &amp; Koneksi</h3></div></header>
+                                    <dl class="profile-dl compact">
+                                        <div><dt>Server API</dt><dd id="apiOrigin">–</dd></div>
+                                        <div><dt>Aplikasi</dt><dd>RoadPulse · Bandar Lampung</dd></div>
+                                    </dl>
+                                    <div class="link-row">
+                                        <a class="link-btn" href="/privacy/" data-api-href="/privacy/" target="_blank" rel="noopener">Kebijakan Privasi</a>
+                                        <a class="link-btn" href="/api/docs/" data-api-href="/api/docs/" target="_blank" rel="noopener">Dokumentasi API</a>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+                <p class="site-foot"><a href="/privacy/" data-api-href="/privacy/" target="_blank" rel="noopener">Kebijakan Privasi</a> · RoadPulse Bandar Lampung<span class="video-credit"> · Video latar: Marc Espejo / Pexels</span></p>
             </div>
-        </header>
-
-        <main class="hero-layout">
-            <div class="hero-video-background" aria-hidden="true">
-                <video autoplay muted loop playsinline preload="metadata">
-                    <source src="assets/city-traffic-hero.mp4" type="video/mp4">
-                </video>
-            </div>
-            <div class="hero-overlay" aria-hidden="true"></div>
-
-            <div class="hero-copy">
-                <div class="eyebrow">KOTA BANDAR LAMPUNG</div>
-                <h1>
-                    Kondisi<br>
-                    <span class="hero-word">jalan rusak</span><br>
-                    di Bandar Lampung.
-                </h1>
-
-                <div class="location-tag">Lampung • Smart Road Monitoring</div>
-
-                <p>
-                    Satu alur monitoring untuk deteksi retakan, lubang, erosi, dan klasifikasi kondisi permukaan jalan di kota Bandar Lampung secara otomatis.
-                </p>
-
-                <button class="cta-btn" id="startDetectionBtn" type="button">Mulai deteksi</button>
-            </div>
-
-            <div class="hero-video-credit">Footage: Marc Espejo / Pexels</div>
-        </main>
-
-        <section class="upload-section" id="upload-section">
-            <div class="section-heading">
-                <span class="eyebrow">Inspeksi</span>
-                <h2>Unggah foto jalan</h2>
-            </div>
-
-            <div class="upload-area" id="uploadArea">
-                <div class="upload-placeholder">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <p>Seret foto jalan ke sini atau klik untuk memilih (JPEG/PNG, maks. 10 MB)</p>
-                    <input type="file" id="fileInput" accept="image/jpeg,image/png" capture="environment" hidden>
-                </div>
-                <div class="preview-area" id="previewArea" style="display: none;">
-                    <img id="previewImage" src="" alt="Pratinjau foto jalan">
-                    <button class="btn btn-secondary" id="changeImageBtn">Ganti foto</button>
-                </div>
-            </div>
-
-            <div class="capture-details" id="captureDetails" hidden>
-                <div>
-                    <span>Waktu foto</span>
-                    <strong id="photoCapturedAt">Belum diketahui</strong>
-                </div>
-                <div>
-                    <span>Lokasi foto</span>
-                    <strong id="photoLocation">GPS belum diambil</strong>
-                </div>
-                <button class="mini-btn secondary" id="getLocationBtn" type="button">Ambil lokasi GPS</button>
-            </div>
-
-            <button class="btn btn-primary" id="classifyBtn" disabled>Analisis foto</button>
-            <p class="upload-message" id="uploadMessage" role="status" aria-live="polite"></p>
-
-            <div class="loading" id="loading" style="display: none;">
-                <div class="spinner"></div>
-                <p>Menganalisis gambar…</p>
-            </div>
-        </section>
-
-        <section class="result-section" id="resultSection" style="display: none;">
-            <div class="section-heading">
-                <span class="eyebrow">Hasil</span>
-                <h2>Hasil klasifikasi</h2>
-            </div>
-            <div class="result-card" id="resultCard">
-                <div class="result-label" id="resultLabel"></div>
-                <div class="result-confidence" id="resultConfidence"></div>
-                <div class="result-meta" id="resultMeta"></div>
-                <div class="result-location" id="resultLocation"></div>
-                <div class="result-warning" id="resultWarning" role="alert" hidden></div>
-            </div>
-        </section>
-
-        <section class="dashboard-section" id="dashboard-section">
-            <div class="section-heading">
-                <span class="eyebrow">Ringkasan</span>
-                <h2>Statistik inspeksi</h2>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <span class="stat-label">Total</span>
-                    <h3 id="totalInspections">0</h3>
-                    <p>Inspeksi</p>
-                </div>
-                <div class="stat-card crack">
-                    <span class="stat-label">Retakan</span>
-                    <h3 id="crackCount">0</h3>
-                    <p>Terdeteksi</p>
-                </div>
-                <div class="stat-card pothole">
-                    <span class="stat-label">Lubang</span>
-                    <h3 id="potholeCount">0</h3>
-                    <p>Terdeteksi</p>
-                </div>
-                <div class="stat-card erosion">
-                    <span class="stat-label">Erosi permukaan</span>
-                    <h3 id="erosionCount">0</h3>
-                    <p>Terdeteksi</p>
-                </div>
-                <div class="stat-card normal">
-                    <span class="stat-label">Normal</span>
-                    <h3 id="normalCount">0</h3>
-                    <p>Terdeteksi</p>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <canvas id="distributionChart"></canvas>
-            </div>
-        </section>
-
-        <section class="map-section" id="map-section">
-            <div class="section-heading">
-                <span class="eyebrow">Pemetaan inspeksi</span>
-                <h2>Lokasi foto jalan</h2>
-            </div>
-            <p class="map-status" id="mapStatus" role="status">Memuat titik lokasi...</p>
-            <div id="inspectionMap" aria-label="Peta lokasi foto inspeksi jalan Bandar Lampung"></div>
-            <p class="map-attribution">Peta © OpenStreetMap contributors</p>
-        </section>
-
-        <section class="history-section" id="history-section">
-            <div class="section-heading">
-                <span class="eyebrow">Data inspeksi</span>
-                <h2>Riwayat unggahan</h2>
-            </div>
-            <div class="history-toolbar">
-                <p id="historySummary" role="status">Memuat riwayat...</p>
-                <div class="history-pagination">
-                    <button class="mini-btn secondary" id="historyPrevious" type="button" disabled aria-label="Halaman sebelumnya">Sebelumnya</button>
-                    <span id="historyPageLabel">Halaman 1</span>
-                    <button class="mini-btn secondary" id="historyNext" type="button" disabled aria-label="Halaman berikutnya">Berikutnya</button>
-                </div>
-            </div>
-            <div class="history-table-wrap">
-                <table class="history-table">
-                    <thead>
-                        <tr><th>Gambar</th><th>Kelas</th><th>Keyakinan</th><th>Waktu foto / analisis</th><th>Lokasi jalan</th></tr>
-                    </thead>
-                    <tbody id="historyTableBody">
-                        <tr><td colspan="5">Memuat riwayat...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <p class="site-foot"><a href="/privacy/" data-api-href="/privacy/" target="_blank" rel="noopener">Kebijakan Privasi</a></p>
+        </div>
     </div>
 
-    <script src="js/config.js"></script>
-    <script src="js/app.js?v=2"></script>
-    <script src="js/dashboard.js?v=3"></script>
+    <!-- ---------- DETAIL LAPORAN ---------- -->
+    <dialog class="detail" id="detailDialog" aria-labelledby="detailTitle">
+        <div class="detail-head">
+            <div><span class="ph-eyebrow">Detail laporan</span><h3 id="detailTitle">–</h3></div>
+            <button class="icon-btn" type="button" id="detailClose" aria-label="Tutup detail"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+    </dialog>
+
+    <script src="js/config.js?v=7"></script>
+    <script src="js/shell.js?v=12"></script>
+    <script src="js/app.js?v=7"></script>
+    <script src="js/dashboard.js?v=10"></script>
 </body>
 </html>

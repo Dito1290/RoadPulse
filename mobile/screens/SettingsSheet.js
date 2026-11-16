@@ -5,6 +5,7 @@ import Constants from 'expo-constants';
 import { useStyles, useTheme } from '../theme/ThemeContext';
 import { Button, Overline, Segmented, StatusDot } from '../components/ui';
 import { TapisLine } from '../components/lampung';
+import { PUBLIC_URL } from '../config';
 
 const THEME_OPTIONS = [
   { value: 'system', label: 'Sistem' },
@@ -81,15 +82,15 @@ export default function SettingsSheet({ visible, onClose, host, apiConnected, dr
               <Overline>Koneksi</Overline>
               <Text style={s.sectionTitle}>Server backend</Text>
               <Text style={s.desc}>
-                Isi dengan alamat server RoadPulse, misalnya https://roadpulse.contoh.id. Saat uji coba lokal, pakai IP LAN komputer yang
-                menjalankan proxy RoadPulse (port 8000); HP dan komputer harus satu jaringan Wi-Fi.
+                Alamat server resmi RoadPulse: {PUBLIC_URL}. Biasanya tidak perlu diubah. Khusus uji coba lokal oleh pengembang, isi IP LAN
+                komputer yang menjalankan ./start.sh (port 8000); HP dan komputer harus satu jaringan Wi-Fi.
               </Text>
               <View style={s.status}><StatusDot color={api.color} /><Text style={s.statusText} numberOfLines={2}>{api.text}</Text></View>
               <TextInput
                 style={s.input}
                 value={draftHost}
                 onChangeText={onChangeDraftHost}
-                placeholder="http://192.168.1.10:8000"
+                placeholder={PUBLIC_URL}
                 placeholderTextColor={c.textSecondary}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -100,6 +101,22 @@ export default function SettingsSheet({ visible, onClose, host, apiConnected, dr
                 accessibilityLabel="Alamat server"
               />
               <Button title="Simpan & hubungkan" onPress={onSaveHost} />
+              <Button
+                title="Pakai server resmi"
+                variant="ghost"
+                onPress={() => onChangeDraftHost(PUBLIC_URL)}
+                style={{ marginTop: theme.spacing.sm }}
+              />
+            </View>
+
+            <View style={s.section}>
+              <Overline>Cara akses</Overline>
+              <Text style={s.sectionTitle}>Buka RoadPulse di perangkat lain</Text>
+              <Text style={s.desc}>
+                Akun ini juga bisa dipakai di website RoadPulse dari HP atau komputer mana pun (Chrome, Safari, Edge). Cukup buka alamat
+                berikut, lalu masuk dengan username dan kata sandi yang sama.
+              </Text>
+              <Button title={PUBLIC_URL.replace(/^https:\/\//, '')} variant="secondary" onPress={() => Linking.openURL(PUBLIC_URL).catch(() => {})} />
             </View>
 
             <View style={s.section}>

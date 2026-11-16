@@ -6,7 +6,7 @@
 @page {
   size: A4; margin: 17mm 16mm 18mm 16mm;
   @top-left { content: "RoadPulse · User Manual"; font: 600 7.5pt "Avenir Next", sans-serif; color: #7C8B96; letter-spacing: .06em; text-transform: uppercase; }
-  @top-right { content: "Versi 1.2 · November 2026"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
+  @top-right { content: "Versi 1.3 · November 2026"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
   @bottom-left { content: "Kelompok 5 · Pemrograman Internet · Politeknik Negeri Lampung"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
   @bottom-right { content: "Halaman " counter(page) " / " counter(pages); font: 600 8pt "Avenir Next", sans-serif; color: #1F6F63; }
 }
@@ -70,6 +70,10 @@ figure.diagram svg { max-height: 165mm; }
 figure.half svg { max-width: 72%; max-height: 120mm; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
 .two figure img { max-height: 80mm; }
+/* Tangkapan layar HP (mobile) tiga berdampingan */
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: start; }
+.three figure img { max-height: 105mm; width: auto !important; max-width: 100%; display: block; margin: 0 auto; border-radius: 10px; border: 1px solid #dfe6e4; }
+.two figure img[src*="/m_hp_"] { max-height: 110mm; width: auto !important; max-width: 100%; display: block; margin: 0 auto; border-radius: 10px; border: 1px solid #dfe6e4; }
 .narrow-left { grid-template-columns: 0.9fr 1.1fr; align-items: center; }
 
 /* Notes & badges */
@@ -78,7 +82,7 @@ figure.half svg { max-width: 72%; max-height: 120mm; }
 .badge { display: inline-block; font: 700 7pt "Avenir Next", sans-serif; padding: 1.5px 5px; border-radius: 4px; white-space: nowrap; }
 .badge.ok { background: var(--tealSoft); color: var(--teal); } .badge.warn { background: var(--amberSoft); color: var(--amber); }
 .badge.no { background: var(--redSoft); color: var(--red); } .badge.pend { background: var(--skySoft); color: var(--sky); }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; } .dot.g { background: #398b70; } .dot.r { background: #ce665d; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; } .dot.g { background: #2a8d6a; } .dot.r { background: #c4554d; }
 
 /* Happy / unhappy cards */
 .hp { break-inside: avoid; margin-bottom: 6pt; }

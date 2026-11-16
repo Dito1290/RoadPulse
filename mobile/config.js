@@ -4,6 +4,9 @@ import Constants from 'expo-constants';
 // Port proxy RoadPulse (backend/proxy.js) yang bisa diakses dari HP di jaringan yang sama.
 export const API_PORT = 8000;
 
+// Alamat resmi RoadPulse yang sudah online (server kampus). Ditampilkan di panduan cara akses.
+export const PUBLIC_URL = 'https://roadpulse.iet-polinela.my.id';
+
 // Terima "192.168.1.10", "192.168.1.10:8000", atau "http://192.168.1.10:8000/api/v1/".
 export function normalizeOrigin(value) {
   let origin = (value || '').trim();

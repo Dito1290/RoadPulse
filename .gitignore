@@ -17,6 +17,7 @@ node_modules/
 !.env.example
 backend/db_backups/
 backend/media/uploads/
+backend/media/avatars/
 
 # Log start.sh
 .logs/

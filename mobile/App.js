@@ -1,38 +1,64 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, BackHandler, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import { StatusBar } from 'expo-status-bar';
-import { API_CANDIDATES, DEFAULT_API_ORIGIN, IS_ENV_CONFIGURED, normalizeOrigin } from './config';
+import { API_CANDIDATES, DEFAULT_API_ORIGIN, normalizeOrigin } from './config';
 import { ThemeProvider, useStyles, useTheme } from './theme/ThemeContext';
 import {
-  DEFAULT_LOCATION_NAME, isUnauthorized, logoutRequest, requestJson, resolveLocationName, setAuthToken, uploadInspectionXHR,
+  DEFAULT_LOCATION_NAME, avatarUrlFor, deleteAvatar, fetchMe, historyUrl, isUnauthorized, isoDate, logoutRequest, requestJson,
+  resolveLocationName, setAuthToken, uploadAvatar, uploadInspectionXHR,
 } from './services/api';
-import { IconButton } from './components/ui';
+import { exifMeta, mimeOf, pickFromGallery, takePhoto } from './services/picker';
+import { Avatar, FadeIn, IconButton } from './components/ui';
 import { InspectionDetailSheet } from './components/inspection';
-import { SigerCrown, TapisLine } from './components/lampung';
-import { ChartIcon, GearIcon, HomeIcon, ListIcon } from './components/icons';
+import { SigerCrown } from './components/lampung';
+import { CameraIcon, ChartIcon, GearIcon, HomeIcon, ListIcon } from './components/icons';
 import HomeScreen from './screens/HomeScreen';
 import SummaryScreen from './screens/SummaryScreen';
-import HistoryScreen from './screens/HistoryScreen';
+import HistoryScreen, { EMPTY_FILTERS } from './screens/HistoryScreen';
 import CaptureScreen from './screens/CaptureScreen';
 import ResultScreen from './screens/ResultScreen';
+import ProfileScreen from './screens/ProfileScreen';
+import DetectSheet from './screens/DetectSheet';
 import SettingsSheet from './screens/SettingsSheet';
 import LoginScreen from './screens/LoginScreen';
 import { clearSession, loadSession, saveSession } from './services/session';
 import { loadSavedHost, saveHostPreference } from './services/serverHost';
 
 const TABS = [
-  { key: 'detect', label: 'Beranda', Icon: HomeIcon },
+  { key: 'home', label: 'Beranda', Icon: HomeIcon },
   { key: 'stats', label: 'Ringkasan', Icon: ChartIcon },
   { key: 'history', label: 'Riwayat', Icon: ListIcon },
 ];
 
 const TAB_TITLES = {
-  stats: { title: 'Ringkasan', sub: 'Statistik seluruh inspeksi' },
-  history: { title: 'Riwayat', sub: 'Inspeksi dari lapangan' },
+  stats: { title: 'Ringkasan', sub: 'Statistik seluruh laporan dari server' },
+  history: { title: 'Riwayat', sub: 'Laporan kondisi jalan dari lapangan' },
 };
+
+// iOS menolak membuka picker saat modal/alert masih beranimasi menutup
+const afterDismiss = () => new Promise((r) => setTimeout(r, 380));
+
+const EMPTY_STATS = {
+  total_inspections: 0,
+  class_distribution: { Crack: 0, Pothole: 0, 'Surface Erosion': 0, Normal: 0 },
+  recent_inspections: [],
+};
+
+// Filter UI → parameter API riwayat (tanggal dihitung di zona waktu HP)
+function filterParams(f) {
+  const today = new Date();
+  const back = (days) => { const d = new Date(today); d.setDate(d.getDate() - days); return isoDate(d); };
+  const range = { today: isoDate(today), '7d': back(6), '30d': back(29) }[f.range];
+  return {
+    q: f.q.trim(),
+    class_label: f.class_label,
+    confidence: f.confidence,
+    date_from: range || '',
+  };
+}
 
 export default function App() {
   return (
@@ -48,25 +74,34 @@ const makeStyles = (t) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: t.colors.bg },
   appBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing.md,
-    paddingHorizontal: t.spacing.xl, paddingBottom: t.spacing.sm, minHeight: 56,
+    paddingHorizontal: t.spacing.xl, paddingBottom: t.spacing.md, minHeight: 56,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, flex: 1 },
-  brandMark: { width: 40, height: 40, borderRadius: t.radius.md, backgroundColor: '#101827', borderWidth: 1, borderColor: 'rgba(212, 165, 55, 0.45)', alignItems: 'center', justifyContent: 'center' },
-  brandName: { ...t.type.heading, fontSize: 18, color: t.colors.text },
+  brandMark: {
+    width: 42, height: 42, borderRadius: 13, backgroundColor: t.colors.brandMark, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(212, 165, 55, 0.45)',
+  },
+  brandName: { ...t.type.heading, fontSize: 18, fontWeight: '800', color: t.colors.text, letterSpacing: -0.4 },
   brandSub: { ...t.type.caption, color: t.colors.textSecondary, marginTop: 1 },
-  heritage: { paddingHorizontal: t.spacing.xl, marginBottom: t.spacing.sm, overflow: 'hidden' },
-  titleBlock: { paddingHorizontal: t.spacing.xl, paddingTop: t.spacing.sm, paddingBottom: t.spacing.md },
+  barActions: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
+  avatarBtn: { borderRadius: 24, borderWidth: 2, borderColor: t.colors.surface, ...t.shadow.sm },
+  titleBlock: { paddingHorizontal: t.spacing.xl, paddingBottom: t.spacing.md },
   title: { ...t.type.display, color: t.colors.text },
   sub: { ...t.type.body, fontSize: 14, color: t.colors.textSecondary, marginTop: 2 },
-  scroll: { paddingHorizontal: t.spacing.xl, paddingTop: t.spacing.sm, paddingBottom: t.spacing.xxxl },
+  scroll: { paddingHorizontal: t.spacing.xl, paddingTop: t.spacing.xs },
   tabBar: {
-    flexDirection: 'row', backgroundColor: t.colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.border,
-    paddingTop: t.spacing.sm, paddingHorizontal: t.spacing.sm,
+    flexDirection: 'row', backgroundColor: t.colors.surface, paddingTop: t.spacing.sm, paddingHorizontal: t.spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.border, ...t.shadow.md,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 56 },
-  tabIcon: { width: 64, height: 32, borderRadius: t.radius.pill, alignItems: 'center', justifyContent: 'center' },
+  tabIcon: { width: 52, height: 32, borderRadius: t.radius.pill, alignItems: 'center', justifyContent: 'center' },
   tabIconActive: { backgroundColor: t.colors.accentSoft },
   tabLabel: { ...t.type.caption, fontSize: 12 },
+  // Tombol foto bulat yang menonjol di tengah navigasi bawah
+  centerBtn: {
+    width: 60, height: 60, borderRadius: 30, marginTop: -30, marginBottom: 2, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: t.colors.primary, borderWidth: 4, borderColor: t.colors.surface, ...t.shadow.lg,
+  },
 });
 
 function RoadPulseApp() {
@@ -76,29 +111,40 @@ function RoadPulseApp() {
   const insets = useSafeAreaInsets();
   const cameraRef = useRef(null);
   const hostSetManually = useRef(false);
+  const scrollRef = useRef(null);
 
   // Sesi login (token DRF disimpan di perangkat)
   const [session, setSession] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
   const loggedIn = !!session?.token;
+  // Identitas akun dari GET /auth/me/ (nama, role, foto). Tidak ada nilai bawaan "Admin".
+  const [me, setMe] = useState(null);
+  // null = tidak ada error; selain itu { status, message } agar Profil bisa menjelaskan penyebabnya
+  const [meError, setMeError] = useState(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
 
-  // Navigation & Screen States
-  const [activeTab, setActiveTab] = useState('detect'); // 'detect' | 'stats' | 'history'
+  // Navigasi
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'stats' | 'history'
+  const [showProfile, setShowProfile] = useState(false);
+  const [detectVisible, setDetectVisible] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [detailItem, setDetailItem] = useState(null);
 
-  // Dynamic Backend Host
+  // Alamat server (dinamis)
   const [backendHost, setBackendHost] = useState(DEFAULT_API_ORIGIN);
+  // Jangan kirim request (apalagi token) sebelum alamat server tersimpan selesai dibaca
+  const [hostReady, setHostReady] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [tempIpInput, setTempIpInput] = useState(DEFAULT_API_ORIGIN);
 
-  // Camera & Location Permissions
+  // Izin kamera & lokasi
   const [permission, requestPermission] = useCameraPermissions();
   const [locationPermission, setLocationPermission] = useState(null);
   const [currentCoords, setCurrentCoords] = useState(null);
+  const [currentPlace, setCurrentPlace] = useState('');
 
-  // Data & Loading States
+  // Deteksi
   const [capturedPhoto, setCapturedPhoto] = useState(null);
   const [predictionResult, setPredictionResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -106,18 +152,18 @@ function RoadPulseApp() {
   const [refreshing, setRefreshing] = useState(false);
   const [apiConnected, setApiConnected] = useState(null);
 
-  // Dashboard Stats & History
-  const [stats, setStats] = useState({
-    total_inspections: 0,
-    class_distribution: { Crack: 0, Pothole: 0, 'Surface Erosion': 0, Normal: 0 },
-  });
+  // Data dashboard
+  const [stats, setStats] = useState(EMPTY_STATS);
   const [historyList, setHistoryList] = useState([]);
   const [historyMeta, setHistoryMeta] = useState({ page: 1, totalPages: 1, totalRecords: 0 });
+  const [historyStatus, setHistoryStatus] = useState('loading'); // loading | ready | error
+  const [historyFilters, setHistoryFilters] = useState(EMPTY_FILTERS);
+  const filtersRef = useRef(EMPTY_FILTERS);
+  filtersRef.current = historyFilters;
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState('');
   const [mapPoints, setMapPoints] = useState([]);
   const [mapError, setMapError] = useState('');
-  const [lastUpdated, setLastUpdated] = useState(null);
 
   const applyHistoryPage = (data, append) => {
     setHistoryList((prev) => {
@@ -128,29 +174,63 @@ function RoadPulseApp() {
     setHistoryMeta({ page: data.page || 1, totalPages: data.total_pages || 1, totalRecords: data.total_records ?? 0 });
   };
 
+  // Hapus semua data akun sebelumnya agar tidak tertinggal saat berganti akun
+  const resetAccountState = useCallback(() => {
+    setMe(null);
+    setMeError(null);
+    setShowProfile(false);
+    setDetailItem(null);
+    setStats(EMPTY_STATS);
+    setHistoryList([]);
+    setHistoryMeta({ page: 1, totalPages: 1, totalRecords: 0 });
+    setHistoryFilters(EMPTY_FILTERS);
+    setMapPoints([]);
+    setActiveTab('home');
+  }, []);
+
   // Token kedaluwarsa/dicabut (401): kembali ke layar login.
   const expireSession = useCallback(() => {
     setAuthToken(null);
     clearSession();
     setSession(null);
-  }, []);
+    resetAccountState();
+  }, [resetAccountState]);
 
-  // Fetch Stats & History dari Backend Django
-  const fetchDashboardData = useCallback(async (host, loggedIn) => {
+  const loadMe = useCallback(async (host) => {
+    setMeError(null);
+    try {
+      setMe(await fetchMe(host));
+    } catch (error) {
+      if (isUnauthorized(error)) { expireSession(); return; }
+      console.log(`Identitas akun gagal dimuat (${host}):`, error?.status || '', error?.message || error);
+      setMeError({ status: error?.status || 0, message: error?.message || String(error) });
+    }
+  }, [expireSession]);
+
+  const fetchHistory = useCallback(async (host, filters) => {
+    setHistoryStatus('loading');
+    setLoadMoreError('');
+    try {
+      const data = await requestJson(historyUrl(host, 1, filterParams(filters)), 8000);
+      if (filtersRef.current !== filters) return; // filter sudah berubah lagi
+      applyHistoryPage(data, false);
+      setHistoryStatus('ready');
+    } catch (error) {
+      if (isUnauthorized(error)) { expireSession(); return; }
+      setHistoryStatus('error');
+    }
+  }, [expireSession]);
+
+  // Ambil statistik, riwayat, dan titik peta dari backend Django
+  const fetchDashboardData = useCallback(async (host, isLoggedIn) => {
     try {
       // Root API publik: menentukan status server, termasuk di layar login.
       await requestJson(`${host}/api/v1/`, 6000);
       setApiConnected(true);
-      if (!loggedIn) return true;
-      const [statsData, historyData] = await Promise.all([
-        requestJson(`${host}/api/v1/dashboard/stats/`, 6000),
-        requestJson(`${host}/api/v1/dashboard/history/?page=1`, 6000),
-      ]);
-      setStats(statsData);
-      applyHistoryPage(historyData, false);
-      setLoadMoreError('');
-      setApiConnected(true);
-      setLastUpdated(new Date());
+      if (!isLoggedIn) return true;
+      const statsData = await requestJson(`${host}/api/v1/dashboard/stats/`, 6000);
+      setStats({ ...EMPTY_STATS, ...statsData });
+      fetchHistory(host, filtersRef.current);
       // Titik peta (endpoint yang sama dengan dashboard web); gagal di sini tidak mengubah status server
       requestJson(`${host}/api/v1/dashboard/map/`, 6000)
         .then((points) => {
@@ -168,14 +248,14 @@ function RoadPulseApp() {
       setApiConnected(false);
       return false;
     }
-  }, [expireSession]);
+  }, [expireSession, fetchHistory]);
 
   const loadMoreHistory = async () => {
     if (loadingMore || historyMeta.page >= historyMeta.totalPages) return;
     setLoadingMore(true);
     setLoadMoreError('');
     try {
-      const data = await requestJson(`${backendHost}/api/v1/dashboard/history/?page=${historyMeta.page + 1}`, 6000);
+      const data = await requestJson(historyUrl(backendHost, historyMeta.page + 1, filterParams(historyFilters)), 6000);
       applyHistoryPage(data, true);
     } catch (error) {
       if (isUnauthorized(error)) {
@@ -188,6 +268,12 @@ function RoadPulseApp() {
     }
   };
 
+  const changeFilters = (next) => {
+    filtersRef.current = next;
+    setHistoryFilters(next);
+    fetchHistory(backendHost, next);
+  };
+
   // Alamat server tersimpan dipakai lebih dulu; bila tidak terjangkau (mis. ganti Wi-Fi),
   // aplikasi tetap mencoba kandidat otomatis (IP Expo, .env.local).
   useEffect(() => {
@@ -196,6 +282,7 @@ function RoadPulseApp() {
         setBackendHost(saved);
         setTempIpInput(saved);
       }
+      setHostReady(true);
     });
   }, []);
 
@@ -207,11 +294,21 @@ function RoadPulseApp() {
     });
   }, []);
 
+  // Identitas akun dimuat ulang setiap kali akun atau server berganti
+  useEffect(() => {
+    if (hostReady && loggedIn) loadMe(backendHost);
+  }, [hostReady, loggedIn, session?.token, backendHost, loadMe]);
+
+  // Server baru siap (mis. Django masih menyala saat app dibuka): muat ulang identitas yang gagal
+  useEffect(() => {
+    if (hostReady && loggedIn && apiConnected && !me && meError) loadMe(backendHost);
+  }, [apiConnected]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleLoggedIn = (next) => {
+    resetAccountState();
     setAuthToken(next.token);
-    saveSession(next);
+    saveSession({ token: next.token, username: next.username });
     setSession(next);
-    setActiveTab('detect');
   };
 
   const handleLogout = () => {
@@ -225,6 +322,7 @@ function RoadPulseApp() {
           logoutRequest(backendHost).finally(() => setAuthToken(null)); // cabut token di server
           clearSession();
           setSession(null);
+          resetAccountState();
         },
       },
     ]);
@@ -247,7 +345,18 @@ function RoadPulseApp() {
     })();
   }, []);
 
+  // Nama tempat untuk kartu "Lokasi Anda"
   useEffect(() => {
+    if (!currentCoords) return;
+    let alive = true;
+    resolveLocationName(currentCoords.latitude, currentCoords.longitude).then((name) => {
+      if (alive) setCurrentPlace(name === DEFAULT_LOCATION_NAME ? '' : name);
+    });
+    return () => { alive = false; };
+  }, [currentCoords?.latitude, currentCoords?.longitude]);
+
+  useEffect(() => {
+    if (!hostReady) return undefined;
     let cancelled = false;
     (async () => {
       setApiConnected(null);
@@ -269,15 +378,32 @@ function RoadPulseApp() {
     return () => {
       cancelled = true;
     };
-  }, [backendHost, fetchDashboardData, loggedIn]);
+  }, [hostReady, backendHost, fetchDashboardData, loggedIn]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     await fetchDashboardData(backendHost, loggedIn);
+    if (loggedIn) loadMe(backendHost);
     setRefreshing(false);
   };
 
+  const retry = () => {
+    setApiConnected(null);
+    fetchDashboardData(backendHost, loggedIn);
+  };
+
+  // Tombol kembali Android: tutup lapisan teratas dulu
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (showProfile) { setShowProfile(false); return true; }
+      if (activeTab !== 'home' && !capturedPhoto && !isCameraActive) { setActiveTab('home'); return true; }
+      return false;
+    });
+    return () => sub.remove();
+  }, [showProfile, activeTab, capturedPhoto, isCameraActive]);
+
   const handleStartCamera = async () => {
+    setDetectVisible(false);
     if (!permission?.granted) {
       const res = await requestPermission();
       if (!res.granted) {
@@ -289,56 +415,21 @@ function RoadPulseApp() {
     setIsCameraActive(true);
   };
 
-  // Ambil Foto & Analisis AI
-  const takePictureAndAnalyze = async () => {
-    if (!cameraRef.current || !cameraReady || loading) return;
+  // Kirim foto ke /classify/ (model & inferensi di server tidak berubah)
+  const analyzePhoto = async (photo) => {
     setLoading(true);
     setErrorMessage('');
     setPredictionResult(null);
-    let photoTaken = false;
-
     try {
-      // skipProcessing dimatikan: tanpa itu orientasi foto tidak pasti (hanya di EXIF)
-      const photoData = await cameraRef.current.takePictureAsync({ quality: 0.7 });
-      photoTaken = true;
-      const capturedAt = new Date().toISOString();
-      setIsCameraActive(false);
-
-      let lat = currentCoords?.latitude ?? null;
-      let lng = currentCoords?.longitude ?? null;
-      setCapturedPhoto({
-        uri: photoData.uri,
-        width: photoData.width,
-        height: photoData.height,
-        latitude: lat,
-        longitude: lng,
-        locationName: DEFAULT_LOCATION_NAME,
-        capturedAt,
-      });
-
-      if (locationPermission && (lat === null || lng === null)) {
-        try {
-          const lastLoc = await Location.getLastKnownPositionAsync();
-          if (lastLoc) {
-            lat = lastLoc.coords.latitude;
-            lng = lastLoc.coords.longitude;
-            setCurrentCoords(lastLoc.coords);
-          }
-        } catch (_) {}
-      }
-
-      const locationName = await resolveLocationName(lat, lng);
-      setCapturedPhoto((prev) => (prev ? { ...prev, latitude: lat, longitude: lng, locationName } : prev));
-
       const result = await uploadInspectionXHR(
         `${backendHost}/api/v1/classify/`,
-        photoData.uri,
-        lat,
-        lng,
-        locationName,
-        capturedAt
+        photo.uri,
+        photo.latitude,
+        photo.longitude,
+        photo.locationName,
+        photo.capturedAt,
+        photo.mimeType,
       );
-
       setPredictionResult(result);
       fetchDashboardData(backendHost, loggedIn);
     } catch (err) {
@@ -349,13 +440,73 @@ function RoadPulseApp() {
         Alert.alert('Sesi berakhir', 'Silakan masuk lagi untuk mengirim foto.');
         return;
       }
-      if (!photoTaken) {
-        Alert.alert('Gagal Mengambil Foto', err?.message || 'Coba arahkan ulang kamera lalu ambil foto lagi.');
-        return;
-      }
       setErrorMessage(err?.message || 'Terjadi kesalahan saat klasifikasi gambar.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Ambil Foto (kamera) & langsung analisis — alur sama seperti sebelumnya
+  const takePictureAndAnalyze = async () => {
+    if (!cameraRef.current || !cameraReady || loading) return;
+    setLoading(true);
+    setErrorMessage('');
+    setPredictionResult(null);
+    let photoData;
+    try {
+      // skipProcessing dimatikan: tanpa itu orientasi foto tidak pasti (hanya di EXIF)
+      photoData = await cameraRef.current.takePictureAsync({ quality: 0.7 });
+    } catch (err) {
+      setLoading(false);
+      Alert.alert('Gagal Mengambil Foto', err?.message || 'Coba arahkan ulang kamera lalu ambil foto lagi.');
+      return;
+    }
+    const capturedAt = new Date().toISOString();
+    setIsCameraActive(false);
+
+    let lat = currentCoords?.latitude ?? null;
+    let lng = currentCoords?.longitude ?? null;
+    const photo = {
+      source: 'camera', uri: photoData.uri, width: photoData.width, height: photoData.height,
+      latitude: lat, longitude: lng, locationName: DEFAULT_LOCATION_NAME, capturedAt, mimeType: 'image/jpeg',
+    };
+    setCapturedPhoto(photo);
+
+    if (locationPermission && (lat === null || lng === null)) {
+      try {
+        const lastLoc = await Location.getLastKnownPositionAsync();
+        if (lastLoc) {
+          lat = lastLoc.coords.latitude;
+          lng = lastLoc.coords.longitude;
+          setCurrentCoords(lastLoc.coords);
+        }
+      } catch (_) {}
+    }
+    const locationName = await resolveLocationName(lat, lng);
+    const ready = { ...photo, latitude: lat, longitude: lng, locationName };
+    setCapturedPhoto(ready);
+    await analyzePhoto(ready);
+  };
+
+  // Pilih foto dari galeri → pratinjau → analisis
+  const handlePickGallery = async () => {
+    if (detectVisible) {
+      setDetectVisible(false);
+      await afterDismiss();
+    }
+    try {
+      const asset = await pickFromGallery({ exif: true });
+      if (!asset) return;
+      const meta = exifMeta(asset.exif);
+      const locationName = meta.latitude != null ? await resolveLocationName(meta.latitude, meta.longitude) : DEFAULT_LOCATION_NAME;
+      setPredictionResult(null);
+      setErrorMessage('');
+      setCapturedPhoto({
+        source: 'gallery', uri: asset.uri, width: asset.width, height: asset.height, mimeType: mimeOf(asset),
+        latitude: meta.latitude, longitude: meta.longitude, capturedAt: meta.capturedAt, locationName,
+      });
+    } catch (err) {
+      Alert.alert('Galeri tidak dapat dibuka', err?.message || 'Coba lagi.');
     }
   };
 
@@ -365,9 +516,55 @@ function RoadPulseApp() {
     setErrorMessage('');
   };
 
-  // Titik peta → detail; pakai data riwayat (berisi foto) bila sudah dimuat
+  // ── Foto profil ──
+  const saveAvatar = async (asset) => {
+    if (!asset) return;
+    setAvatarBusy(true);
+    try {
+      setMe(await uploadAvatar(backendHost, asset.uri, mimeOf(asset)));
+    } catch (err) {
+      if (isUnauthorized(err)) { expireSession(); return; }
+      Alert.alert('Foto profil gagal disimpan', err?.message || 'Coba lagi.');
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const removeAvatar = () => {
+    Alert.alert('Hapus foto profil?', 'Avatar akan kembali menampilkan inisial nama.', [
+      { text: 'Batal', style: 'cancel' },
+      {
+        text: 'Hapus',
+        style: 'destructive',
+        onPress: async () => {
+          setAvatarBusy(true);
+          try {
+            setMe(await deleteAvatar(backendHost));
+          } catch (err) {
+            Alert.alert('Gagal menghapus foto', err?.message || 'Coba lagi.');
+          } finally {
+            setAvatarBusy(false);
+          }
+        },
+      },
+    ]);
+  };
+
+  const changePhoto = () => {
+    const options = [
+      { text: 'Pilih dari galeri', onPress: () => afterDismiss().then(() => pickFromGallery({ square: true })).then(saveAvatar).catch((e) => Alert.alert('Galeri', e.message)) },
+      { text: 'Ambil foto', onPress: () => afterDismiss().then(() => takePhoto({ square: true })).then(saveAvatar).catch((e) => Alert.alert('Kamera', e.message)) },
+    ];
+    if (me?.avatar_url) options.push({ text: 'Hapus foto', style: 'destructive', onPress: removeAvatar });
+    options.push({ text: 'Batal', style: 'cancel' });
+    Alert.alert('Foto profil', 'JPEG/PNG, maks. 5 MB. Foto dipotong persegi.', options);
+  };
+
+  // Titik peta → detail; pakai data yang berisi foto bila sudah dimuat
   const selectMapPoint = (id) => {
-    const item = historyList.find((i) => i.id === id) || mapPoints.find((p) => p.id === id);
+    const item = (stats.recent_inspections || []).find((i) => i.id === id)
+      || historyList.find((i) => i.id === id)
+      || mapPoints.find((p) => p.id === id);
     if (item) setDetailItem(item);
   };
 
@@ -393,21 +590,30 @@ function RoadPulseApp() {
     }
   };
 
+  const goTab = (key) => {
+    setActiveTab(key);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  const settingsSheet = (
+    <SettingsSheet
+      visible={settingsVisible}
+      onClose={() => setSettingsVisible(false)}
+      host={backendHost}
+      apiConnected={apiConnected}
+      draftHost={tempIpInput}
+      onChangeDraftHost={setTempIpInput}
+      onSaveHost={saveHost}
+    />
+  );
+
   // ── 0. Login ──
   if (!sessionReady) return <View style={s.screen} />;
   if (!session) {
     return (
       <>
         <LoginScreen host={backendHost} apiConnected={apiConnected} onLoggedIn={handleLoggedIn} onOpenSettings={openSettings} />
-        <SettingsSheet
-          visible={settingsVisible}
-          onClose={() => setSettingsVisible(false)}
-          host={backendHost}
-          apiConnected={apiConnected}
-          draftHost={tempIpInput}
-          onChangeDraftHost={setTempIpInput}
-          onSaveHost={saveHost}
-        />
+        {settingsSheet}
       </>
     );
   }
@@ -427,8 +633,9 @@ function RoadPulseApp() {
     );
   }
 
-  // ── 2. Hasil analisis ──
+  // ── 2. Pratinjau / hasil analisis ──
   if (capturedPhoto) {
+    const fromGallery = capturedPhoto.source === 'gallery';
     return (
       <ResultScreen
         photo={capturedPhoto}
@@ -437,32 +644,66 @@ function RoadPulseApp() {
         loading={loading}
         host={backendHost}
         onClose={resetDetection}
+        onAnalyze={() => analyzePhoto(capturedPhoto)}
+        onViewHistory={() => { resetDetection(); goTab('history'); }}
         onRetake={() => {
           resetDetection();
-          handleStartCamera();
+          if (fromGallery) handlePickGallery(); else handleStartCamera();
         }}
       />
     );
   }
 
-  // ── 3. Layar utama dengan tab ──
+  const avatarUri = avatarUrlFor(me, backendHost);
+  // Fallback nama = username dari respons login akun ini sendiri (bukan identitas Admin); role tidak ditebak.
+  const displayName = me?.full_name || me?.username || session.username || '';
+
+  // ── 3. Profil ──
+  if (showProfile) {
+    return (
+      <>
+        <StatusBar style={theme.dark ? 'light' : 'dark'} />
+        <ProfileScreen
+          me={me}
+          meError={meError}
+          sessionUsername={session.username}
+          avatarUri={avatarUri}
+          avatarBusy={avatarBusy}
+          host={backendHost}
+          apiConnected={apiConnected}
+          onBack={() => setShowProfile(false)}
+          onChangePhoto={changePhoto}
+          onOpenServer={openSettings}
+          onLogout={handleLogout}
+          onRetry={() => loadMe(backendHost)}
+        />
+        {settingsSheet}
+      </>
+    );
+  }
+
+  // ── 4. Layar utama dengan tab ──
   return (
     <View style={[s.screen, { paddingTop: insets.top + 8 }]}>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
 
       <View style={s.appBar}>
         <View style={s.brand}>
-          <View style={s.brandMark}><SigerCrown width={24} color={c.heritage} /></View>
+          <View style={s.brandMark}><SigerCrown width={24} color={c.siger} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.brandName}>RoadPulse</Text>
-            <Text style={s.brandSub}>Smart Mobility · Lampung</Text>
+            <Text style={s.brandSub}>Smart Mobility Lampung</Text>
           </View>
         </View>
-        <IconButton onPress={openSettings} accessibilityLabel="Pengaturan">
-          <GearIcon color={c.text} size={18} />
-        </IconButton>
+        <View style={s.barActions}>
+          <IconButton onPress={openSettings} accessibilityLabel="Pengaturan server dan tampilan">
+            <GearIcon color={c.text} size={20} />
+          </IconButton>
+          <Pressable style={s.avatarBtn} onPress={() => setShowProfile(true)} accessibilityRole="button" accessibilityLabel={`Profil ${displayName || ''}`}>
+            <Avatar uri={avatarUri} name={displayName || session.username} size={42} />
+          </Pressable>
+        </View>
       </View>
-      <View style={s.heritage}><TapisLine color={c.heritage} count={48} size={4} gap={5} opacity={0.35} /></View>
 
       {TAB_TITLES[activeTab] ? (
         <View style={s.titleBlock}>
@@ -472,75 +713,105 @@ function RoadPulseApp() {
       ) : null}
 
       <ScrollView
-        contentContainerStyle={s.scroll}
+        ref={scrollRef}
+        contentContainerStyle={[s.scroll, { paddingBottom: 40 }]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.surface} />}
       >
-        {activeTab === 'detect' ? (
-          <HomeScreen
-            stats={stats}
-            historyList={historyList}
-            mapPoints={mapPoints}
-            mapError={mapError}
-            apiConnected={apiConnected}
-            host={backendHost}
-            lastUpdated={lastUpdated}
-            currentCoords={currentCoords}
-            locationPermission={locationPermission}
-            onStartCamera={handleStartCamera}
-            onNavigate={setActiveTab}
-            onOpenSettings={openSettings}
-            onOpenDetail={setDetailItem}
-            onSelectMapPoint={selectMapPoint}
-            username={session.username}
-          />
-        ) : null}
-        {activeTab === 'stats' ? <SummaryScreen stats={stats} apiConnected={apiConnected} /> : null}
-        {activeTab === 'history' ? (
-          <HistoryScreen
-            historyList={historyList}
-            historyMeta={historyMeta}
-            apiConnected={apiConnected}
-            host={backendHost}
-            loadingMore={loadingMore}
-            loadMoreError={loadMoreError}
-            onLoadMore={loadMoreHistory}
-            onOpenDetail={setDetailItem}
-          />
-        ) : null}
+        <FadeIn key={activeTab}>
+          {activeTab === 'home' ? (
+            <HomeScreen
+              stats={stats}
+              historyList={stats.recent_inspections || []}
+              mapPoints={mapPoints}
+              mapError={mapError}
+              apiConnected={apiConnected}
+              host={backendHost}
+              currentCoords={currentCoords}
+              currentPlace={currentPlace}
+              locationPermission={locationPermission}
+              displayName={displayName}
+              onStartCamera={handleStartCamera}
+              onPickGallery={handlePickGallery}
+              onNavigate={goTab}
+              onOpenSettings={() => setShowProfile(true)}
+              onRetry={retry}
+              onOpenDetail={setDetailItem}
+              onSelectMapPoint={selectMapPoint}
+            />
+          ) : null}
+          {activeTab === 'stats' ? <SummaryScreen stats={stats} apiConnected={apiConnected} onRetry={retry} /> : null}
+          {activeTab === 'history' ? (
+            <HistoryScreen
+              historyList={historyList}
+              historyMeta={historyMeta}
+              historyStatus={historyStatus}
+              filters={historyFilters}
+              onChangeFilters={changeFilters}
+              host={backendHost}
+              loadingMore={loadingMore}
+              loadMoreError={loadMoreError}
+              onLoadMore={loadMoreHistory}
+              onOpenDetail={setDetailItem}
+              onRetry={() => fetchHistory(backendHost, historyFilters)}
+            />
+          ) : null}
+        </FadeIn>
       </ScrollView>
 
-      <View style={[s.tabBar, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
-        {TABS.map(({ key, label, Icon }) => {
+      {/* Navigasi bawah: Beranda · Ringkasan · (Foto) · Riwayat · Profil */}
+      <View style={[s.tabBar, { paddingBottom: Math.max(insets.bottom, 10) }]} accessibilityRole="tablist">
+        {[...TABS.slice(0, 2), { key: 'detect' }, ...TABS.slice(2), { key: 'profile', label: 'Profil' }].map(({ key, label, Icon }) => {
+          if (key === 'detect') {
+            return (
+              <View key={key} style={s.tab}>
+                <Pressable
+                  style={({ pressed }) => [s.centerBtn, pressed && { transform: [{ scale: 0.95 }] }]}
+                  onPress={() => setDetectVisible(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ambil foto jalan: kamera atau galeri"
+                >
+                  <CameraIcon color={c.onPrimary} size={26} />
+                </Pressable>
+                <Text style={[s.tabLabel, { color: c.text, fontWeight: '700' }]}>Foto</Text>
+              </View>
+            );
+          }
+          if (key === 'profile') {
+            return (
+              <Pressable key={key} style={s.tab} onPress={() => setShowProfile(true)} accessibilityRole="tab" accessibilityLabel="Profil">
+                <View style={s.tabIcon}><Avatar uri={avatarUri} name={displayName || session.username} size={26} /></View>
+                <Text style={[s.tabLabel, { color: c.textSecondary, fontWeight: '600' }]}>{label}</Text>
+              </Pressable>
+            );
+          }
           const active = activeTab === key;
           const color = active ? c.accentText : c.textSecondary;
           return (
             <Pressable
               key={key}
               style={s.tab}
-              onPress={() => setActiveTab(key)}
+              onPress={() => goTab(key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               accessibilityLabel={label}
             >
               <View style={[s.tabIcon, active && s.tabIconActive]}><Icon color={color} size={22} /></View>
-              <Text style={[s.tabLabel, { color, fontWeight: active ? '800' : '600' }]}>{label}</Text>
+              <Text style={[s.tabLabel, { color, fontWeight: active ? '800' : '600' }]} numberOfLines={1}>{label}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <SettingsSheet
-        visible={settingsVisible}
-        onClose={() => setSettingsVisible(false)}
-        host={backendHost}
-        apiConnected={apiConnected}
-        draftHost={tempIpInput}
-        onChangeDraftHost={setTempIpInput}
-        onSaveHost={saveHost}
-        username={session?.username}
-        onLogout={handleLogout}
+      <DetectSheet
+        visible={detectVisible}
+        onClose={() => setDetectVisible(false)}
+        onCamera={handleStartCamera}
+        onGallery={handlePickGallery}
+        hasGps={!!currentCoords}
       />
+      {settingsSheet}
       {detailItem ? <InspectionDetailSheet item={detailItem} host={backendHost} onClose={() => setDetailItem(null)} /> : null}
     </View>
   );

@@ -1,11 +1,11 @@
+/* Warna dari css/tokens.css (light & dark). Alias lama dipertahankan agar selektor tetap sama. */
 :root {
-    --primary: #234d44;
-    --green-strong: #2f7568;
-    --green-ink: #163f36;
-    --text: #0f1720;
-    --text-soft: #4b5863;
-    --danger: #d85a5a;
+    --green-strong: var(--teal);
+    --green-ink: var(--primary-ink);
+    --btn-1: var(--brand-green);
+    --btn-2: var(--brand-teal);
 }
+:root[data-theme="dark"] { --green-ink: var(--text); --btn-1: #9fd8c6; --btn-2: #7fcdb6; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -13,7 +13,7 @@ body {
     min-height: 100vh;
     display: flex;
     font-family: 'Outfit', system-ui, sans-serif;
-    background: #dfe6e4;
+    background: var(--sage);
     color: var(--text);
 }
 
@@ -44,7 +44,7 @@ button, input { font: inherit; }
     display: grid; place-items: center;
     border-radius: 12px;
     background: linear-gradient(135deg, #edf8f3, #dfeee8);
-    color: var(--primary);
+    color: var(--brand-green);   /* logo: warna brand tetap di kedua tema */
     font-weight: 800; font-size: .95rem;
 }
 .bn { font-weight: 800; font-size: 1.15rem; letter-spacing: -.05em; }
@@ -70,17 +70,18 @@ h1 span { color: #9fd8c6; }
     flex: .9;
     display: grid;
     place-items: center;
-    background: #edf2ef;
+    position: relative; isolation: isolate; overflow: hidden;
+    background: linear-gradient(150deg, var(--amb-base-1), var(--amb-base-2));
     padding: 40px 24px;
 }
 .card {
     width: 100%;
     max-width: 440px;
-    background: #fff;
+    background: var(--surface);
     border-radius: 24px;
     padding: 44px 40px;
-    border: 1px solid rgba(16, 25, 19, .08);
-    box-shadow: 0 30px 60px -30px rgba(12, 25, 20, .35);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-hover);
 }
 .ey { font-size: .72rem; letter-spacing: .2em; color: var(--green-strong); font-weight: 600; }
 .card h2 { font-size: 2rem; margin: 8px 0 6px; font-weight: 700; letter-spacing: -.03em; color: var(--green-ink); }
@@ -93,14 +94,14 @@ label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 8px;
     display: flex; align-items: center; gap: 10px;
     height: 52px; padding: 0 16px;
     border-radius: 14px;
-    border: 1px solid rgba(16, 25, 19, .14);
-    background: #f7faf9;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
     transition: border-color .2s, box-shadow .2s, background .2s;
 }
 .in:focus-within {
     border-color: var(--green-strong);
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(47, 117, 104, .12);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px var(--mint-soft);
 }
 .in svg { flex: none; }
 .in input {
@@ -114,18 +115,18 @@ label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 8px;
     margin-bottom: 16px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: rgba(216, 90, 90, .1);
-    border: 1px solid rgba(216, 90, 90, .3);
-    color: #a33a3a;
+    background: var(--danger-soft);
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+    color: var(--danger);
     font-size: .88rem;
 }
 
 .btn {
     width: 100%; height: 54px;
     border: none; border-radius: 16px;
-    font-weight: 700; color: #fff; cursor: pointer;
-    background: linear-gradient(135deg, var(--primary), var(--green-strong));
-    box-shadow: 0 16px 28px -18px rgba(35, 77, 68, .9);
+    font-weight: 700; color: var(--on-primary); cursor: pointer;
+    background: linear-gradient(135deg, var(--btn-1), var(--btn-2));
+    box-shadow: 0 16px 28px -18px color-mix(in srgb, var(--btn-1) 90%, transparent);
     transition: transform .2s, opacity .2s;
 }
 .btn:hover { transform: translateY(-1px); }
@@ -134,20 +135,76 @@ label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 8px;
 .foot { text-align: center; font-size: .88rem; color: var(--text-soft); margin-top: 24px; }
 .foot b, .foot a { color: var(--green-strong); font-weight: 700; text-decoration: none; }
 
-.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #eef3f1; margin-bottom: 24px; }
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); margin-bottom: 24px; }
 .tab {
     flex: 1; height: 40px; border: none; border-radius: 10px; cursor: pointer;
     background: transparent; color: var(--text-soft); font: 600 .92rem inherit; font-family: inherit;
 }
-.tab.active { background: linear-gradient(135deg, var(--primary), var(--green-strong)); color: #fff; }
+.tab.active { background: linear-gradient(135deg, var(--btn-1), var(--btn-2)); color: var(--on-primary); }
 .help { font-size: .78rem; color: var(--text-soft); margin-top: 6px; min-height: 0; }
 .help:empty { display: none; }
-.help.err { color: #a33a3a; }
+.help.err { color: var(--danger); }
 .help.ok { color: var(--green-strong); }
-.field.invalid .in { border-color: rgba(216, 90, 90, .7); }
+.field.invalid .in { border-color: var(--danger); }
 
 @media (max-width: 900px) {
     .left { display: none; }
     .right { flex: 1; }
 }
 .foot.legal { margin-top: 12px; font-size: .78rem; }
+
+/* Panduan cara akses (di bawah formulir) */
+.right { align-content: center; gap: 18px; }
+.access {
+    width: 100%; max-width: 440px;
+    background: var(--surface); border-radius: 18px;
+    border: 1px solid var(--line);
+    font-size: .88rem; color: var(--text-soft); line-height: 1.6;
+}
+.access summary {
+    cursor: pointer; list-style: none;
+    padding: 16px 20px; font-weight: 700; color: var(--green-ink);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.access summary::-webkit-details-marker { display: none; }
+.access summary::after { content: "+"; font-size: 1.2rem; color: var(--green-strong); }
+.access[open] summary::after { content: "−"; }
+.access-body { padding: 0 20px 18px; }
+.access-body p { margin-bottom: 10px; }
+.access-body ol { padding-left: 20px; margin: 10px 0; }
+.access-body li { margin-bottom: 6px; }
+.access-body b { color: var(--text); }
+.access-url {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 10px 12px; border-radius: 12px; background: var(--surface-2);
+}
+.access-url span { width: 100%; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--green-strong); font-weight: 600; }
+.access-url code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .86rem; color: var(--green-ink); font-weight: 600; }
+.access-url button {
+    border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer;
+    background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: .78rem;
+}
+.access-tip { font-size: .82rem; }
+@media (max-width: 900px) {
+    .right { padding: 24px 16px; }
+    .card { padding: 32px 22px; }
+}
+
+/* Ikon input & mata */
+.ic-accent { color: var(--teal); }
+.ic-muted { color: var(--text-muted); }
+.eye { color: var(--text-muted); }
+.in input::placeholder { color: var(--text-muted); }
+.card, .access { position: relative; z-index: 1; transition: box-shadow .25s ease; }
+.tab { transition: background .25s ease, color .2s; }
+
+/* Ambient ringan di panel formulir (transform saja) */
+.ambient-lite { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ambient-lite::before, .ambient-lite::after { content: ""; position: absolute; border-radius: 50%; will-change: transform; }
+.ambient-lite::before { width: 70vmax; height: 70vmax; left: -25vmax; top: -30vmax; background: radial-gradient(circle, var(--amb-glow-1), transparent 62%); animation: lgA 40s ease-in-out infinite alternate; }
+.ambient-lite::after { width: 55vmax; height: 55vmax; right: -20vmax; bottom: -25vmax; background: radial-gradient(circle, var(--amb-glow-2), transparent 60%); animation: lgB 48s ease-in-out infinite alternate; }
+@keyframes lgA { to { transform: translate3d(12vmax, 10vmax, 0) scale(1.1); } }
+@keyframes lgB { to { transform: translate3d(-10vmax, -8vmax, 0); } }
+.theme-corner { position: absolute; top: 20px; right: 20px; z-index: 2; }
+@media (max-width: 900px) { .theme-corner { position: static; justify-self: end; } }
+@media (prefers-reduced-motion: reduce) { .ambient-lite::before, .ambient-lite::after { animation: none; } }

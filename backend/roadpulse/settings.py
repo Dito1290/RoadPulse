@@ -214,6 +214,7 @@ REST_FRAMEWORK = {
         'login': os.getenv('THROTTLE_LOGIN', '10/min'),
         'register': os.getenv('THROTTLE_REGISTER', '5/hour'),
         'classify': os.getenv('THROTTLE_CLASSIFY', '120/hour'),
+        'avatar': os.getenv('THROTTLE_AVATAR', '30/hour'),
     },
     'NUM_PROXIES': int(os.getenv('NUM_PROXIES', '1')),
     # Semua error API (termasuk error tak terduga) dikembalikan sebagai JSON.

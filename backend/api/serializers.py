@@ -35,6 +35,43 @@ class LoginRequestSerializer(serializers.Serializer):
 class LoginResponseSerializer(serializers.Serializer):
     token = serializers.CharField()
     username = serializers.CharField()
+    role = serializers.ChoiceField(choices=['admin', 'user'])
+    is_staff = serializers.BooleanField()
+
+
+class MeResponseSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    username = serializers.CharField()
+    role = serializers.ChoiceField(choices=['admin', 'user'])
+    is_staff = serializers.BooleanField()
+    is_superuser = serializers.BooleanField()
+    email = serializers.CharField(allow_blank=True)
+    full_name = serializers.CharField(allow_blank=True)
+    avatar_url = serializers.CharField(allow_null=True)
+    date_joined = serializers.DateTimeField()
+    last_login = serializers.DateTimeField(allow_null=True)
+
+
+class AvatarRequestSerializer(serializers.Serializer):
+    avatar = serializers.ImageField()
+
+
+class DailyCountSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    count = serializers.IntegerField()
+    by_class = serializers.DictField(child=serializers.IntegerField())
+
+
+class UserListItemSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    username = serializers.CharField()
+    full_name = serializers.CharField(allow_blank=True)
+    email = serializers.CharField(allow_blank=True)
+    role = serializers.ChoiceField(choices=['admin', 'user'])
+    is_active = serializers.BooleanField()
+    date_joined = serializers.DateTimeField()
+    last_login = serializers.DateTimeField(allow_null=True)
+    avatar_url = serializers.CharField(allow_null=True)
 
 
 class ErrorResponseSerializer(serializers.Serializer):
@@ -45,6 +82,12 @@ class DashboardStatsResponseSerializer(serializers.Serializer):
     total_inspections = serializers.IntegerField()
     class_distribution = serializers.DictField(child=serializers.IntegerField())
     recent_inspections = InspectionRecordSerializer(many=True)
+    daily_counts = DailyCountSerializer(many=True)
+    period_days = serializers.IntegerField()
+    weekly_change = serializers.DictField(child=serializers.DictField(child=serializers.IntegerField()))
+    geotagged_count = serializers.IntegerField()
+    low_confidence_count = serializers.IntegerField()
+    average_confidence = serializers.FloatField(allow_null=True)
 
 
 class InspectionHistoryResponseSerializer(serializers.Serializer):

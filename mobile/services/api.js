@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { Platform } from 'react-native';
 
 // Endpoint, payload, dan batas waktu sama persis dengan versi sebelumnya (kontrak API tidak berubah).
 export const DEFAULT_LOCATION_NAME = 'Bandar Lampung, Lampung';
@@ -48,7 +49,17 @@ export function requestJson(url, timeoutMs = 8000) {
   });
 }
 
-export function uploadInspectionXHR(url, photoUri, lat, lng, locationName, capturedAt) {
+// Bagian file multipart: di Android/iOS objek {uri,name,type}; di web (Expo web) harus Blob.
+async function filePart(uri, name, type) {
+  if (Platform.OS !== 'web') return { uri, name, type };
+  const blob = await (await fetch(uri)).blob();
+  return new File([blob], name, { type });
+}
+
+// mimeType opsional (foto galeri bisa PNG); default JPEG seperti foto kamera.
+export async function uploadInspectionXHR(url, photoUri, lat, lng, locationName, capturedAt, mimeType = 'image/jpeg') {
+  const isPng = /png/i.test(mimeType);
+  const part = await filePart(photoUri, isPng ? 'road_inspection.png' : 'road_inspection.jpg', isPng ? 'image/png' : 'image/jpeg');
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
@@ -76,11 +87,7 @@ export function uploadInspectionXHR(url, photoUri, lat, lng, locationName, captu
     xhr.onerror = () => reject(new Error('Gagal mengirim gambar ke server.'));
 
     const formData = new FormData();
-    formData.append('image', {
-      uri: photoUri,
-      name: 'road_inspection.jpg',
-      type: 'image/jpeg',
-    });
+    formData.append('image', part);
 
     if (lat !== null && lat !== undefined) formData.append('latitude', String(lat));
     if (lng !== null && lng !== undefined) formData.append('longitude', String(lng));
@@ -176,4 +183,92 @@ export function logoutRequest(host, timeoutMs = 5000) {
     xhr.onloadend = () => resolve();
     xhr.send();
   });
+}
+
+// ── Identitas akun (GET /api/v1/auth/me/) — sumber nama, role, dan foto profil ──
+export function fetchMe(host) {
+  return requestJson(`${host}/api/v1/auth/me/`, 8000);
+}
+
+// Unggah foto profil (POST multipart) / hapus (DELETE). Mengembalikan data /me terbaru.
+export async function uploadAvatar(host, uri, mimeType = 'image/jpeg') {
+  const isPng = /png/i.test(mimeType);
+  const part = await filePart(uri, isPng ? 'avatar.png' : 'avatar.jpg', isPng ? 'image/png' : 'image/jpeg');
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${host}/api/v1/auth/me/avatar/`);
+    applyAuth(xhr);
+    xhr.timeout = 30000;
+    xhr.onload = () => {
+      let json = null;
+      try { json = JSON.parse(xhr.responseText); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && json) resolve(json);
+      else reject(httpError(xhr.status === 401 ? 'Sesi berakhir. Silakan masuk lagi.' : json?.error || `Server error (${xhr.status})`, xhr.status));
+    };
+    xhr.ontimeout = () => reject(new Error('Upload timeout.'));
+    xhr.onerror = () => reject(new Error('Gagal mengirim foto ke server.'));
+    const form = new FormData();
+    form.append('avatar', part);
+    xhr.send(form);
+  });
+}
+
+export function deleteAvatar(host) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('DELETE', `${host}/api/v1/auth/me/avatar/`);
+    applyAuth(xhr);
+    xhr.timeout = 10000;
+    xhr.onload = () => {
+      let json = null;
+      try { json = JSON.parse(xhr.responseText); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && json) resolve(json);
+      else reject(httpError(json?.error || `Server error (${xhr.status})`, xhr.status));
+    };
+    xhr.ontimeout = () => reject(new Error('Koneksi timeout.'));
+    xhr.onerror = () => reject(new Error('Gagal terhubung ke server.'));
+    xhr.send();
+  });
+}
+
+export function avatarUrlFor(me, host) {
+  if (!me?.avatar_url) return null;
+  return me.avatar_url.startsWith('http') ? me.avatar_url : `${host}${me.avatar_url}`;
+}
+
+// URL riwayat dengan filter server (semua opsional): q, class_label, date_from, date_to, confidence.
+export function historyUrl(host, page, filters = {}) {
+  const params = [`page=${page}`];
+  Object.entries(filters).forEach(([k, v]) => {
+    if (v != null && v !== '' && v !== 'all') params.push(`${k}=${encodeURIComponent(v)}`);
+  });
+  return `${host}/api/v1/dashboard/history/?${params.join('&')}`;
+}
+
+// Tanggal lokal YYYY-MM-DD (untuk filter date_from/date_to)
+export function isoDate(d) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Jarak dua koordinat dalam meter (untuk "laporan di sekitar Anda")
+export function distanceMeters(a, b) {
+  const R = 6371000;
+  const toRad = (x) => (x * Math.PI) / 180;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLng = toRad(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function relativeTime(value) {
+  if (!value) return '-';
+  const d = new Date(value);
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (Number.isNaN(diff)) return '-';
+  if (diff < 60) return 'Baru saja';
+  if (diff < 3600) return `${Math.floor(diff / 60)} menit lalu`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} jam lalu`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} hari lalu`;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
