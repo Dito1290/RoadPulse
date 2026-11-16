@@ -23,4 +23,6 @@ backend/media/avatars/
 .logs/
 backend/db.sqlite3
 USERMANUAL/arsip/
+# Dokumen deploy berisi IP asli server & akun server (repo publik): simpan lokal saja
+docs/deploy/private/
 backend/staticfiles/
