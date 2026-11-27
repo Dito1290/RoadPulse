@@ -25,7 +25,8 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_COARSE_LOCATION"
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.RECORD_AUDIO"
       ],
       "package": "id.ac.polinela.roadpulse"
     },
@@ -54,6 +55,12 @@
       ],
       "expo-status-bar",
       "expo-video"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "08a80b11-f266-4295-9e09-17465678f7c3"
+      }
+    },
+    "owner": "oraqle10"
   }
 }

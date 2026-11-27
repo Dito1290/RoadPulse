@@ -244,7 +244,7 @@ add(
   ...TABEL('Kebutuhan perangkat pengguna', ['Perangkat', 'Kebutuhan'], [
     ['Komputer atau laptop', 'Sistem operasi apa pun (Windows, macOS, atau Linux) dengan browser modern, misalnya Google Chrome, Microsoft Edge, Mozilla Firefox, atau Safari.'],
     ['HP', 'HP Android atau iPhone dengan browser Chrome atau Safari. Untuk memotret jalan beserta lokasinya, HP perlu kamera dan GPS yang aktif.'],
-    ['Aplikasi mobile', 'Aplikasi **Expo Go** versi terbaru (mendukung Expo SDK 58) yang **wajib diunduh** dari Play Store (Android) atau App Store (iPhone). Tanpa Expo Go, aplikasi mobile RoadPulse tidak dapat dibuka (lihat subbab 4.1).'],
+    ['Aplikasi mobile', '**Android:** pasang APK RoadPulse 1.0.0 dari tautan resmi (tanpa Expo Go). **iPhone:** aplikasi **Expo Go** versi terbaru (mendukung Expo SDK 58) yang **wajib diunduh** dari App Store (lihat subbab 4.1).'],
     ['Jaringan', 'Koneksi internet (Wi-Fi atau data seluler). Komputer, HP, dan server tidak perlu berada di jaringan yang sama.'],
     ['Akun', 'Akun RoadPulse yang dibuat sendiri melalui menu Daftar (lihat subbab 3.1). Satu akun dapat dipakai di web maupun aplikasi mobile.'],
   ], [0.25, 0.75]),
@@ -269,7 +269,7 @@ add(
     'Saat mengetuk area unggah foto di menu **Deteksi jalan**, kamera belakang HP akan terbuka untuk memotret jalan secara langsung. Izinkan akses kamera dan lokasi saat diminta agar lokasi foto ikut tercatat.',
   ]),
   SUBSUB('Cara kedua: melalui aplikasi mobile RoadPulse'),
-  P('Aplikasi mobile RoadPulse sudah terhubung ke server `https://roadpulse.iet-polinela.my.id`, sehingga akun, foto, dan hasil analisis sama dengan yang ada di dashboard web. Saat ini aplikasi belum diterbitkan di Play Store maupun App Store, sehingga tester **wajib mengunduh aplikasi Expo Go** terlebih dahulu dari Play Store atau App Store, lalu memindai kode QR yang dibagikan tim pengembang. Langkah lengkapnya dijelaskan pada subbab 4.1. Di halaman masuk aplikasi juga tersedia kotak **Cara memakai RoadPulse** yang berisi alamat versi web dan langkah singkat penggunaan.'),
+  P('Aplikasi mobile RoadPulse sudah terhubung ke server `https://roadpulse.iet-polinela.my.id`, sehingga akun, foto, dan hasil analisis sama dengan yang ada di dashboard web. Saat ini aplikasi belum diterbitkan di Play Store maupun App Store, sehingga pengguna **Android** memasang file **APK** dari tautan resmi, sedangkan pengguna **iPhone** **wajib mengunduh aplikasi Expo Go** dari App Store lalu memindai kode QR yang dibagikan tim pengembang. Langkah lengkapnya dijelaskan pada subbab 4.1. Di halaman masuk aplikasi juga tersedia kotak **Cara memakai RoadPulse** yang berisi alamat versi web dan langkah singkat penggunaan.'),
   SUB('2.5', 'Hal yang Perlu Diperhatikan'),
   ...POIN([
     'Seluruh data inspeksi hanya dapat dilihat setelah masuk dengan akun. Tanpa masuk, pengguna hanya dapat membuka halaman masuk, halaman daftar, dan Kebijakan Privasi.',
@@ -393,9 +393,20 @@ add(
 add(
   BAB('Panduan Aplikasi Mobile'),
   P('Aplikasi mobile dipakai petugas di lapangan untuk memotret jalan secara langsung. Aplikasi ini terhubung ke server `https://roadpulse.iet-polinela.my.id`, sehingga hasil foto dari HP tersimpan di server yang sama dan langsung terlihat juga di dashboard web. Pengguna yang hanya ingin memakai RoadPulse di HP tanpa memasang aplikasi dapat membuka versi web melalui browser HP (subbab 2.4). Gambar pada bab ini adalah tangkapan layar asli aplikasi yang diambil dengan data dan akun demo, sehingga nama akun dan jumlah laporan dapat berbeda dengan server kampus.'),
-  SUB('4.1', 'Mengunduh Expo Go dan Membuka Aplikasi'),
-  P('Aplikasi mobile RoadPulse belum diterbitkan di Play Store maupun App Store, dan file APK belum tersedia. Untuk sementara, aplikasi dibuka melalui aplikasi **Expo Go**. Karena itu, **setiap pengguna atau tester wajib mengunduh Expo Go terlebih dahulu** sebelum memakai aplikasi mobile. Expo Go gratis, tidak perlu membuat akun Expo, dan tidak memerlukan izin pemasangan dari sumber tidak dikenal. Kode aplikasi dimuat dari laptop tim pengembang, sedangkan data, akun, dan proses analisis foto tetap diambil dari server kampus.'),
-  SUBSUB('a. Mengunduh dan memasang Expo Go'),
+  SUB('4.1', 'Memasang Aplikasi (APK Android / Expo Go iPhone)'),
+  P('Aplikasi mobile RoadPulse belum diterbitkan di Play Store maupun App Store. Pengguna **Android** cukup memasang file **APK** dari tautan resmi, tanpa Expo Go dan tanpa laptop tim pengembang. Pengguna **iPhone** tidak dapat memasang APK, sehingga **wajib mengunduh Expo Go** terlebih dahulu.'),
+  SUBSUB('a. Android: mengunduh dan memasang APK'),
+  ...GAMBAR('qr_apk.png', 'QR unduhan APK RoadPulse untuk Android', 5),
+  P('Tautan APK: `https://expo.dev/accounts/oraqle10/projects/roadpulse/builds/06480517-dcd4-4136-a189-c8cb87bbb075` (versi 1.0.0, Expo SDK 58, dibuat 27 November 2026).'),
+  ...LANGKAH([
+    'Di HP Android, pindai QR di atas dengan kamera atau buka tautannya di Chrome. Halaman expo.dev menampilkan **Android internal distribution build**.',
+    'Ketuk **Install**, lalu unduh file APK.',
+    'Buka file APK dari notifikasi unduhan. Jika muncul peringatan, buka **Setelan** dan aktifkan **Izinkan dari sumber ini** (_Instal aplikasi tidak dikenal_) untuk Chrome atau pengelola file, lalu kembali dan ketuk **Instal**.',
+    'Jika Google Play Protect menampilkan peringatan, pilih **Tetap instal**. APK ini dibuat oleh tim pengembang dan belum terdaftar di Play Store.',
+    'Buka **RoadPulse** dari layar utama, pastikan penanda kanan atas menunjukkan **Online**, lalu masuk atau daftar (subbab 4.2).',
+  ]),
+  P('Bagian b sampai d berikut khusus untuk pengguna **iPhone** yang memakai **Expo Go**. Expo Go gratis, tidak perlu membuat akun Expo, dan tidak memerlukan izin pemasangan dari sumber tidak dikenal. Kode aplikasi dimuat dari laptop tim pengembang, sedangkan data, akun, dan proses analisis foto tetap diambil dari server kampus.'),
+  SUBSUB('b. iPhone: mengunduh dan memasang Expo Go'),
   ...TABEL('Tempat mengunduh Expo Go', ['HP', 'Toko aplikasi', 'Cara menemukan'], [
     ['Android', 'Google Play Store', 'Cari **Expo Go** atau buka `play.google.com/store/apps/details?id=host.exp.exponent`'],
     ['iPhone/iPad', 'App Store', 'Cari **Expo Go** atau buka `apps.apple.com/app/expo-go/id982107779`'],
@@ -405,7 +416,7 @@ add(
     'Jika Expo Go sudah pernah terpasang, ketuk **Perbarui** (_Update_). Aplikasi RoadPulse memakai Expo SDK 58, sehingga Expo Go versi lama akan menampilkan pesan "Project is incompatible with this version of Expo Go".',
     'Buka Expo Go satu kali sampai halaman utamanya tampil. Jika muncul ajakan **Log in** atau **Sign up**, lewati saja karena akun Expo tidak diperlukan.',
   ]),
-  SUBSUB('b. Membuka RoadPulse melalui Expo Go (tester)'),
+  SUBSUB('c. iPhone: membuka RoadPulse melalui Expo Go'),
   ...LANGKAH([
     'Ikuti sesi uji aplikasi mobile yang dijadwalkan bersama tim pengembang. Pada sesi ini tim pengembang membagikan **kode QR** atau tautan berawalan `exp://` melalui grup WA atau layar presentasi. Di luar sesi tersebut, kode QR tidak aktif, sehingga RoadPulse dipakai melalui browser HP.',
     'Pada **Android**, buka Expo Go lalu ketuk **Scan QR code** dan arahkan kamera ke kode QR. Pada **iPhone**, buka aplikasi **Kamera** bawaan, arahkan ke kode QR, lalu ketuk tulisan **Open in Expo Go** yang muncul.',
@@ -415,7 +426,7 @@ add(
     'Saat fitur dipakai, HP meminta izin **Kamera** (wajib untuk memotret), **Foto/Galeri** (untuk memilih foto), dan **Lokasi** (opsional, untuk titik peta). Pilih **Izinkan** atau **Saat aplikasi digunakan**.',
     'Untuk membuka kembali pada sesi yang sama, buka Expo Go lalu ketuk **RoadPulse** pada daftar **Recently opened**.',
   ]),
-  SUBSUB('c. Menyiapkan kode QR (khusus tim pengembang)'),
+  SUBSUB('d. Menyiapkan kode QR Expo Go (khusus tim pengembang)'),
   ...LANGKAH([
     'Di laptop tim pengembang, pastikan file `mobile/.env.local` berisi alamat server kampus berikut.',
     { cmd: 'EXPO_PUBLIC_API_URL=https://roadpulse.iet-polinela.my.id' },
@@ -423,7 +434,7 @@ add(
     { cmd: ['cd ~/RoadPulse/mobile', 'npx expo start --tunnel'] },
     'Tunggu sampai kode QR muncul di terminal, lalu bagikan kode QR tersebut atau tautan `exp://` di bawahnya kepada tester. Biarkan laptop tetap menyala selama sesi uji berlangsung.',
   ]),
-  P('Jika HP dan laptop berada di jaringan Wi-Fi yang sama, perintah `npx expo start` tanpa `--tunnel` juga dapat dipakai dan biasanya lebih cepat. Setelah aplikasi mobile dibuat dalam bentuk APK (lihat Bab VII), pengguna Android cukup memasang file APK tersebut tanpa Expo Go dan tanpa laptop.'),
+  P('Jika HP dan laptop berada di jaringan Wi-Fi yang sama, perintah `npx expo start` tanpa `--tunnel` juga dapat dipakai dan biasanya lebih cepat. Pengguna Android tidak memerlukan langkah ini karena sudah memakai APK (bagian a).'),
   SUB('4.2', 'Daftar dan Masuk'),
   P('Saat pertama kali dibuka, aplikasi menampilkan halaman **Masuk**. Di pojok kanan atas terdapat penanda status server (Online atau Offline) dan tombol pengaturan.'),
   ...LANGKAH([
@@ -581,7 +592,7 @@ add(
   P('Beberapa hal yang dapat dikembangkan pada RoadPulse ke depannya adalah sebagai berikut.'),
   ...HURUF([
     'Menambah jumlah foto jalan berlubang dalam berbagai kondisi, seperti saat basah, berlumpur, atau malam hari, agar ketepatan model meningkat.',
-    'Membuat build aplikasi mobile (APK atau AAB) dengan EAS Build agar dapat dipasang tanpa Expo Go dan tanpa laptop, lalu menerbitkannya di Play Store. Alamat server kampus sudah diatur di file `mobile/eas.json`. Build baru diperlukan karena aplikasi kini memakai modul galeri dan grafik.',
+    'APK Android sudah dibuat dengan EAS Build (27 November 2026). Langkah berikutnya adalah membuat build AAB (`eas build -p android --profile production`) untuk diterbitkan di Play Store, serta build iOS agar pengguna iPhone tidak lagi memerlukan Expo Go.',
     'Menambahkan status tindak lanjut laporan, misalnya baru, sudah diperiksa, dan sudah diperbaiki, serta mencatat akun pelapor pada setiap laporan.',
     'Menguji aplikasi mobile secara langsung di lapangan dengan beberapa jenis HP.',
   ]),

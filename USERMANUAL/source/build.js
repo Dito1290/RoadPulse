@@ -84,7 +84,7 @@ body.push(`<section class="page">${h1('info', 'Informasi Dokumen')}
 ${table('Identitas dokumen', ['Atribut', 'Keterangan'], [
   ['Nama aplikasi', 'RoadPulse – Sistem Klasifikasi Kerusakan Jalan Berbasis AI'],
   ['Jenis dokumen', 'User Manual (panduan pengguna, alur sistem, penanganan error, catatan pengujian)'],
-  ['Versi dokumen', '<b>1.5 — 27 November 2026</b> (panduan tester untuk <b>mengunduh dan memasang Expo Go</b> dari Play Store/App Store dan membuka aplikasi mobile lewat QR dari Developer, penanganan masalah Expo Go, status pembaruan v1.4 yang sudah online di server kampus). Versi 1.4 — 16 November 2026 (tampilan baru dashboard web: sidebar, navigation pills, bento grid, grafik per periode, Manajemen Laporan, menu Pengguna khusus admin, Pengaturan dengan foto profil, mode Terang/Gelap/Sistem, latar video bergerak; identitas & role dari server; aplikasi mobile baru dengan tombol Foto di tengah navigasi, upload dari galeri, filter riwayat di server, halaman Profil dan foto profil; semua tangkapan layar diambil ulang). Versi 1.3 — 13 November 2026 (RoadPulse sudah online di <code>https://roadpulse.iet-polinela.my.id</code>: bab cara akses, alamat produksi, panduan cara akses di halaman login web dan aplikasi mobile, penanganan masalah versi online). Versi 1.2 — 3 November 2026 (layar Masuk/Daftar dan bagian Akun di aplikasi mobile, endpoint pendaftaran, cara menjalankan dengan <code>./start.sh</code>). Versi 1.1 — 3 November 2026 (desain baru aplikasi mobile). Versi 1.0 — 30 Oktober 2026.'],
+  ['Versi dokumen', '<b>1.5 — 27 November 2026</b> (APK Android hasil EAS Build beserta QR unduhan; panduan tester untuk <b>mengunduh dan memasang Expo Go</b> di iPhone dan membuka aplikasi mobile lewat QR dari Developer, penanganan masalah Expo Go, status pembaruan v1.4 yang sudah online di server kampus). Versi 1.4 — 16 November 2026 (tampilan baru dashboard web: sidebar, navigation pills, bento grid, grafik per periode, Manajemen Laporan, menu Pengguna khusus admin, Pengaturan dengan foto profil, mode Terang/Gelap/Sistem, latar video bergerak; identitas & role dari server; aplikasi mobile baru dengan tombol Foto di tengah navigasi, upload dari galeri, filter riwayat di server, halaman Profil dan foto profil; semua tangkapan layar diambil ulang). Versi 1.3 — 13 November 2026 (RoadPulse sudah online di <code>https://roadpulse.iet-polinela.my.id</code>: bab cara akses, alamat produksi, panduan cara akses di halaman login web dan aplikasi mobile, penanganan masalah versi online). Versi 1.2 — 3 November 2026 (layar Masuk/Daftar dan bagian Akun di aplikasi mobile, endpoint pendaftaran, cara menjalankan dengan <code>./start.sh</code>). Versi 1.1 — 3 November 2026 (desain baru aplikasi mobile). Versi 1.0 — 30 Oktober 2026.'],
   ['Versi aplikasi', `Tidak ada nomor rilis resmi. ${code('mobile/app.json')} dan ${code('mobile/package.json')} mencatat <b>1.0.0</b>; API Swagger mencatat <b>1.0.0</b>. Backend & web tidak memiliki nomor versi tersendiri.`],
   ['Basis kode yang diaudit', `Repository lokal <b>Dito1290/RoadPulse</b>, commit <b>397c370</b> ("Vidio Demo Web Road Pulse", 25 Okt 2026) <b>ditambah perubahan lokal yang belum di-commit</b> (lihat catatan di bawah).`],
   ['Tujuan dokumen', 'Menjelaskan cara memakai RoadPulse sesuai implementasi yang benar-benar ada: aktor dan hak akses, alur utama, pesan error, serta status fitur untuk penguji.'],
@@ -155,14 +155,14 @@ ${table('Alamat RoadPulse (produksi)', ['Halaman', 'Alamat', 'Untuk'], [
 <h3>Dari komputer</h3>
 ${steps(['Buka browser (Chrome, Edge, Firefox, atau Safari) dan ketik <code>https://roadpulse.iet-polinela.my.id</code>, lalu tekan <b>Enter</b>. Alamat tanpa <code>https://</code> otomatis dialihkan ke versi aman (HTTP 301).', 'Halaman <b>Masuk</b> tampil. Belum punya akun? Klik tab <b>Daftar</b> (bagian 4.1a). Sudah punya akun? Isi username dan kata sandi lalu klik <b>Masuk</b> (bagian 4.1).', 'Dashboard terbuka. Simpan alamat sebagai <i>bookmark</i> (<b>Ctrl+D</b> / <b>Cmd+D</b>) agar mudah dibuka lagi.'])}
 <h3>Dari HP</h3>
-${steps(['<b>Cara yang disarankan (semua HP, termasuk iPhone):</b> buka alamat yang sama di Chrome/Safari, lalu masuk. Dashboard menyesuaikan layar HP (bagian 4.8). Area unggah foto langsung membuka kamera belakang (<code>capture="environment"</code>). Pilih menu browser → <b>Tambahkan ke Layar Utama</b> agar RoadPulse tampil seperti aplikasi.', '<b>Aplikasi mobile RoadPulse:</b> belum terbit di Play Store/App Store dan belum ada APK. Tester <b>wajib mengunduh aplikasi Expo Go</b> terlebih dahulu dari Play Store (Android) atau App Store (iPhone), lalu memindai QR yang dibagikan Developer saat sesi uji mobile (langkah lengkap di bagian 5.1). Aplikasi sudah diarahkan ke server produksi, sehingga akun dan data sama dengan versi web.'])}
+${steps(['<b>Cara yang disarankan (semua HP, termasuk iPhone):</b> buka alamat yang sama di Chrome/Safari, lalu masuk. Dashboard menyesuaikan layar HP (bagian 4.8). Area unggah foto langsung membuka kamera belakang (<code>capture="environment"</code>). Pilih menu browser → <b>Tambahkan ke Layar Utama</b> agar RoadPulse tampil seperti aplikasi.', '<b>Aplikasi mobile RoadPulse:</b> belum terbit di Play Store/App Store. <b>Android</b>: pasang file <b>APK</b> dari tautan resmi. <b>iPhone</b>: <b>wajib mengunduh Expo Go</b> dari App Store, lalu memindai QR yang dibagikan Developer saat sesi uji mobile (langkah lengkap di bagian 5.1). Aplikasi sudah diarahkan ke server produksi, sehingga akun dan data sama dengan versi web.'])}
 ${figure('w18_akses.png', 'Halaman login produksi dengan kotak <b>Cara mengakses &amp; memakai RoadPulse</b> (terbuka): alamat resmi + tombol <b>Salin</b>, langkah daftar/masuk/unggah, dan tips untuk HP.', { w: '52%' })}
 ${note('<b>Panduan cara akses di dalam aplikasi.</b> Halaman login web memuat kotak lipat <b>Cara mengakses &amp; memakai RoadPulse</b> (gambar di atas). Layar Masuk aplikasi mobile memuat kotak <b>Cara memakai RoadPulse</b> berisi alamat versi web dan 4 langkah singkat, dan sheet <b>Pengaturan</b> memiliki bagian <b>Cara akses</b> serta tombol <b>Pakai server resmi</b>.')}
 ${h2('b2-syarat', '2.2 Persyaratan per peran')}
 ${table('Persyaratan per peran', ['Kebutuhan', 'Pengguna web', 'Pengguna mobile', 'Penyelenggara server'], [
   ['Perangkat', 'Komputer/laptop atau ponsel', 'Ponsel Android/iOS dengan kamera & GPS', 'Komputer (dokumentasi ditulis untuk macOS)'],
-  ['Platform', 'Browser modern yang mendukung <code>fetch</code>, <code>FileReader</code>, Geolocation (diuji dengan Google Chrome)', 'Browser HP (disarankan), atau aplikasi <b>Expo Go versi terbaru</b> (mendukung Expo SDK 58) yang <b>diunduh dari Play Store/App Store</b>', 'Produksi: server Ubuntu + Docker (sudah berjalan). Lokal: Python 3.11, Node.js ≥ 20, PostgreSQL atau SQLite'],
-  ['Jaringan', '<b>Internet</b> (Wi-Fi atau data seluler) untuk membuka <code>https://roadpulse.iet-polinela.my.id</code>, CDN Chart.js/Leaflet/exifr, peta OpenStreetMap, dan Nominatim', '<b>Internet</b>; tidak perlu satu Wi-Fi dengan server maupun dengan Developer. Khusus Expo Go: Developer harus sedang menjalankan <code>npx expo start --tunnel</code> (hanya saat sesi uji mobile)', 'Produksi: HTTPS 443 lewat Cloudflare + nginx. Lokal: port 8000 dapat dijangkau dari LAN'],
+  ['Platform', 'Browser modern yang mendukung <code>fetch</code>, <code>FileReader</code>, Geolocation (diuji dengan Google Chrome)', 'Browser HP, <b>APK RoadPulse</b> (Android), atau <b>Expo Go versi terbaru</b> (mendukung Expo SDK 58) dari App Store (iPhone)', 'Produksi: server Ubuntu + Docker (sudah berjalan). Lokal: Python 3.11, Node.js ≥ 20, PostgreSQL atau SQLite'],
+  ['Jaringan', '<b>Internet</b> (Wi-Fi atau data seluler) untuk membuka <code>https://roadpulse.iet-polinela.my.id</code>, CDN Chart.js/Leaflet/exifr, peta OpenStreetMap, dan Nominatim', '<b>Internet</b>; tidak perlu satu Wi-Fi dengan server maupun dengan Developer. APK Android tidak bergantung pada laptop Developer. Khusus Expo Go (iPhone): Developer harus sedang menjalankan <code>npx expo start --tunnel</code> (hanya saat sesi uji mobile)', 'Produksi: HTTPS 443 lewat Cloudflare + nginx. Lokal: port 8000 dapat dijangkau dari LAN'],
   ['Izin perangkat', 'Izin lokasi browser (opsional, untuk GPS)', 'Izin kamera (wajib) dan lokasi (opsional)', '—'],
   ['Akun', '<b>Wajib</b>. Buat sendiri lewat tab <b>Daftar</b>; tanpa login data tidak dapat dibuka (HTTP 401)', '<b>Wajib</b>. Akun yang sama dengan web, atau buat akun lewat tab <b>Daftar</b>', 'Akun <b>staff/superuser</b> untuk Django Admin; akses SSH user <code>roadpulse</code> ke server'],
 ], { widths: ['15%', '28%', '28%', '29%'] })}
@@ -323,9 +323,23 @@ ${note('<b>Tangkapan layar asli.</b> Gambar pada bab ini diambil dari aplikasi m
 <div class="two">${figure('m_hp_0.png', 'Layar Masuk.', { w: '100%' })}${figure('m_hp_1.png', 'Tab Daftar akun baru.', { w: '100%' })}</div>
 </section>
 <section class="page">
-${h2('b5-langkah', '5.1 Mengunduh Expo Go dan langkah penggunaan')}
-${note('<b>Wajib sebelum menguji aplikasi mobile.</b> Aplikasi mobile RoadPulse belum ada di Play Store/App Store dan belum tersedia APK. Satu-satunya cara membukanya di HP adalah lewat aplikasi <b>Expo Go</b>, jadi setiap tester harus <b>mengunduh Expo Go lebih dulu</b>. Expo Go gratis dan <b>tidak perlu membuat akun Expo</b>. Izin “sumber tidak dikenal” tidak diperlukan.', 'warn')}
-<h3>A. Unduh dan pasang Expo Go</h3>
+${h2('b5-langkah', '5.1 Memasang aplikasi (APK Android / Expo Go iPhone) dan langkah penggunaan')}
+${note('<b>Wajib sebelum menguji aplikasi mobile.</b> Aplikasi mobile RoadPulse belum ada di Play Store/App Store. <b>Android:</b> pasang file <b>APK</b> dari tautan resmi (bagian A), tidak perlu Expo Go maupun laptop Developer. <b>iPhone:</b> APK tidak dapat dipasang, jadi tester iPhone <b>wajib mengunduh Expo Go</b> (bagian B dan C). Keduanya terhubung ke server produksi yang sama.', 'warn')}
+<h3>A. Android: unduh dan pasang APK</h3>
+<div class="two">${figure('qr_apk.png', 'QR unduhan APK RoadPulse (Android).', { w: '70%' })}<div>${kv('Informasi APK', [
+  ['Tautan', '<code>https://expo.dev/accounts/oraqle10/projects/roadpulse/builds/06480517-dcd4-4136-a189-c8cb87bbb075</code>'],
+  ['Versi', '1.0.0 (versionCode 1), Expo SDK 58'],
+  ['Build', 'EAS Build profil <code>preview</code>, 27 November 2026'],
+  ['Server', '<code>https://roadpulse.iet-polinela.my.id</code>'],
+])}</div></div>
+${steps([
+  'Di HP Android, pindai QR di atas dengan kamera atau buka tautannya di Chrome. Halaman expo.dev menampilkan <b>Android internal distribution build</b>.',
+  'Ketuk <b>Install</b>, lalu unduh file APK.',
+  'Buka file APK dari notifikasi unduhan. Jika muncul peringatan, buka <b>Setelan</b> lalu aktifkan <b>Izinkan dari sumber ini</b> (<i>Instal aplikasi tidak dikenal</i>) untuk Chrome atau pengelola file, kemudian kembali dan ketuk <b>Instal</b>.',
+  'Jika Google Play Protect menampilkan peringatan aplikasi tidak dikenal, pilih <b>Instal saja</b>/<b>Tetap instal</b>. APK ini dibuat sendiri oleh tim pengembang dan belum terdaftar di Play Store.',
+  'Buka <b>RoadPulse</b> dari layar utama. Pastikan chip kanan atas bertuliskan <b>Online</b>, lalu masuk atau daftar (lanjut ke bagian D).',
+])}
+<h3>B. iPhone: unduh dan pasang Expo Go</h3>
 ${table('Tempat mengunduh Expo Go', ['HP', 'Toko aplikasi', 'Kata kunci / tautan', 'Pengembang aplikasi'], [
   ['Android', 'Google Play Store', 'Cari <b>Expo Go</b> atau buka <code>play.google.com/store/apps/details?id=host.exp.exponent</code>', 'Expo (650 Industries, Inc.)'],
   ['iPhone / iPad', 'App Store', 'Cari <b>Expo Go</b> atau buka <code>apps.apple.com/app/expo-go/id982107779</code>', 'Expo (650 Industries, Inc.)'],
@@ -335,7 +349,7 @@ ${steps([
   'Jika Expo Go <b>sudah pernah terpasang</b>, ketuk <b>Perbarui</b>/<b>Update</b>. Aplikasi RoadPulse memakai <b>Expo SDK 58</b>; Expo Go versi lama menampilkan error <i>“Project is incompatible with this version of Expo Go”</i>.',
   'Buka Expo Go satu kali sampai halaman utamanya tampil. Jika muncul ajakan <b>Log in</b>/<b>Sign up</b>, lewati saja: akun Expo tidak diperlukan.',
 ])}
-<h3>B. Membuka RoadPulse di Expo Go</h3>
+<h3>C. iPhone: membuka RoadPulse di Expo Go</h3>
 ${steps([
   'Ikuti <b>sesi uji mobile</b> yang dijadwalkan bersama PIC Developer. Pada sesi ini Developer menjalankan aplikasi dan membagikan <b>kode QR</b> atau <b>tautan</b> berawalan <code>exp://</code> lewat WA atau layar presentasi. Di luar sesi, QR tidak aktif; pakai versi web di browser HP.',
   '<b>Android:</b> buka Expo Go → ketuk <b>Scan QR code</b> → arahkan kamera ke QR. <b>iPhone:</b> buka aplikasi <b>Kamera</b> bawaan → arahkan ke QR → ketuk tulisan <b>Open in Expo Go</b> yang muncul.',
@@ -346,7 +360,7 @@ ${steps([
   'Untuk membuka lagi pada sesi yang sama, buka Expo Go lalu ketuk <b>RoadPulse</b> pada daftar <b>Recently opened</b>.',
 ])}
 ${note('<b>Untuk Developer (yang membagikan QR).</b> Pastikan <code>mobile/.env.local</code> berisi <code>EXPO_PUBLIC_API_URL=https://roadpulse.iet-polinela.my.id</code>, lalu jalankan <code>cd mobile &amp;&amp; npx expo start --tunnel</code> dan biarkan laptop menyala selama sesi. Mode <code>--tunnel</code> membuat tester bisa membuka aplikasi dari jaringan mana pun (Wi-Fi lain atau data seluler). Bagikan QR yang muncul di terminal, atau tautan <code>exp://</code> di bawahnya.')}
-<h3>C. Langkah penggunaan</h3>
+<h3>D. Langkah penggunaan (Android &amp; iPhone)</h3>
 ${steps([
   '<b>Masuk</b>: chip kanan atas menunjukkan status server (<b>Online</b>/<b>Offline</b>). Isi username dan kata sandi lalu ketuk <b>Masuk</b>. Belum punya akun? Ketuk tab <b>Daftar</b> (aturan sama dengan web). Sesi disimpan di perangkat.',
   '<b>Beranda</b>: sapaan dengan nama akun, <b>peta interaktif</b> (Leaflet + OpenStreetMap) dengan titik berwarna per kategori dan legenda berisi jumlah, kartu <b>Lokasi Anda</b> (nama tempat, status GPS, jumlah laporan dalam radius 1 km dan yang terdekat), tombol <b>Deteksi kerusakan jalan</b>, ringkasan singkat, dan 3 laporan terbaru. Tarik layar ke bawah untuk menyegarkan.',
@@ -432,7 +446,7 @@ ${happy('hp4', 'Mengunduh riwayat CSV', {
   output: '<code>roadpulse-laporan.csv</code>.', success: 'Jumlah baris = jumlah laporan yang cocok dengan filter (diuji: Lubang + perlu dicek ulang + "Hajimena" → 1 laporan).', proof: 'Bagian 4.7.',
 })}
 ${happy('hp5', 'Deteksi jalan dari aplikasi mobile', {
-  code: 'HP-05', goal: 'Memotret jalan di lapangan dan langsung memperoleh klasifikasi.', pre: 'Expo Go versi terbaru sudah diunduh dari Play Store/App Store (bagian 5.1), aplikasi terbuka lewat QR dari Developer dan terhubung ke server produksi (status Online), internet aktif, izin kamera (dan lokasi).', actor: 'Pengguna terdaftar (sudah login di aplikasi)',
+  code: 'HP-05', goal: 'Memotret jalan di lapangan dan langsung memperoleh klasifikasi.', pre: 'Aplikasi terpasang: APK di Android atau Expo Go + QR Developer di iPhone (bagian 5.1), terhubung ke server produksi (status Online), internet aktif, izin kamera (dan lokasi).', actor: 'Pengguna terdaftar (sudah login di aplikasi)',
   steps: ['Ketuk tombol <b>Foto</b> di tengah navigasi.', 'Pilih <b>Ambil foto dengan kamera</b> (ketuk rana) atau <b>Pilih dari galeri</b> (lalu <b>Analisis foto</b>).', 'Tunggu "AI sedang menganalisis…".', 'Baca hasil; ketuk <b>Riwayat</b> atau <b>Foto lagi/Pilih foto lain</b>.'],
   input: 'Foto kamera/galeri (JPEG/PNG, kualitas 0,7), GPS perangkat atau EXIF foto galeri.', process: 'Sama dengan HP-02 (endpoint yang sama), dikirim via XMLHttpRequest dengan batas waktu 35 detik.',
   output: 'Layar Hasil deteksi; ringkasan, peta, &amp; riwayat dimuat ulang.', success: 'Diuji 16 Nov 2026 (render web): foto galeri → "Jalan berlubang 84,3 %", "Laporan #28 tersimpan ke riwayat".',
@@ -585,7 +599,7 @@ ${tnTable('Fitur complete', [
 ${h2('b9-partial', '9.2 Partially complete / memiliki keterbatasan')}
 ${tnTable('Fitur parsial', [
   tn('Login & logout web', S.ok, 'authFetch() di semua request; logout mencabut token di server', '—', 'Token lama ditolak (401) setelah logout', 'Logout → buka index.html langsung (diarahkan ke login)'),
-  tn('Aplikasi mobile', S.part, 'Bundle Android/iOS lolos; tanpa uji perangkat', 'Perilaku di ponsel belum terbukti', 'Dibuka lewat Expo Go (wajib diunduh, bagian 5.1) saat sesi uji bersama Developer; tidak perlu satu jaringan', 'HP-05 di Android & iOS; uji ganti Wi-Fi, tema Terang/Gelap, peta, filter riwayat'),
+  tn('Aplikasi mobile', S.part, 'Bundle Android/iOS lolos; tanpa uji perangkat', 'Perilaku di ponsel belum terbukti', 'Android: APK 1.0.0 (bagian 5.1A). iPhone: Expo Go saat sesi uji bersama Developer. Tidak perlu satu jaringan', 'HP-05 di Android & iOS; uji ganti Wi-Fi, tema Terang/Gelap, peta, filter riwayat'),
   tn('Akurasi kelas Pothole', S.part, 'Recall 72,1 %; 17/68 terbaca Surface Erosion', 'Lubang dapat terlewat', 'Heuristik "pothole basah" tidak pernah aktif pada data validasi', 'Uji foto lubang basah/berlumpur'),
   tn('Waktu foto (web)', S.part, 'EXIF, cadangan <code>file.lastModified</code>', 'Waktu bisa tidak sesuai saat pemotretan', 'Foto hasil kirim ulang kehilangan EXIF', 'Unggah foto tanpa EXIF; bandingkan waktu'),
   tn('Bahasa antarmuka web', S.ok, 'Diseragamkan ke Bahasa Indonesia (3 Nov 2026): judul, tombol, label kelas, pesan unggah', 'Pesan validasi dari server (mis. "Only JPEG and PNG images are allowed") masih berbahasa Inggris', '—', 'Telusuri semua teks UI'),
@@ -609,7 +623,7 @@ ${tnTable('Integrasi yang belum selesai', [
   tn('Database', S.ok, '<b>Selesai 6 Nov 2026</b>: PostgreSQL 18 (<code>Roadpulse_db</code>) aktif dan dipakai <code>./start.sh</code>. Data SQLite (3 akun, 3 token, 24 record) dipindahkan dengan <code>dumpdata</code>/<code>loaddata</code>; 18 test lolos', '—', 'SQLite tetap tersedia: <code>DB_ENGINE=sqlite ./start.sh</code>; backup di <code>backend/db_backups/</code>', 'HP-02 lalu cek record baru di pgAdmin'),
   tn('Konfigurasi sensitif', S.pend, '<code>backend/.env</code> ter-track di Git', 'Risiko kebocoran kredensial', 'Isi tidak dibuka dalam audit ini', 'Pastikan <code>.env</code> tidak lagi di-commit'),
   tn('Ikon aplikasi mobile', S.ok, 'Ikon mahkota Siger di atas emerald (<code>icon.png</code>, adaptive icon Android + monokrom, favicon); <code>app.json</code> memakai <code>#20C997</code>', '—', '—', 'Lihat ikon di layar utama HP setelah build'),
-  tn('Deploy produksi', S.ok, '<b>Selesai 11 Nov 2026</b>: Docker di server kampus, HTTPS via Cloudflare, <code>https://roadpulse.iet-polinela.my.id</code>; healthz, login, API, admin, privacy HTTP 200 (dicek ulang 13 Nov 2026)', '—', 'Aplikasi mobile masih lewat Expo Go; APK (<code>eas build -p android --profile preview</code>) belum dibuat', 'Buka alamat produksi, daftar, unggah foto'),
+  tn('Deploy produksi', S.ok, '<b>Selesai 11 Nov 2026</b>: Docker di server kampus, HTTPS via Cloudflare, <code>https://roadpulse.iet-polinela.my.id</code>; healthz, login, API, admin, privacy HTTP 200 (dicek ulang 13 Nov 2026)', '—', 'APK Android 1.0.0 sudah dibuat 27 Nov 2026 (<code>eas build -p android --profile preview</code>); iPhone masih lewat Expo Go', 'Buka alamat produksi, daftar, unggah foto'),
   tn('Pembaruan v1.4', S.ok, 'Sudah online: dicek 27 Nov 2026, <code>/api/v1/auth/me/</code> &amp; <code>/api/v1/users/</code> tanpa token = HTTP 401 (bukan 404)', '—', 'Fitur v1.4 boleh diuji langsung di server produksi', 'Buka <code>/api/v1/auth/me/</code> tanpa token → 401'),
 ])}
 ${h2('b9-issues', '9.5 Known issues / masalah yang diketahui')}
