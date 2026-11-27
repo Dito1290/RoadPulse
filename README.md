@@ -18,7 +18,7 @@ Foto permukaan jalan → model MobileNetV2 mengenali **Lubang, Retakan, Erosi Pe
 
 ---
 
-## 👥 Kelompok 5
+## 👥 Kelompok 12
 
 | Nama | NPM |
 |---|---|
@@ -256,4 +256,4 @@ Migrasi database berjalan otomatis saat container backend menyala. **Jangan** me
 
 MIT License · Foto Tugu Adipura & Menara Siger dan video latar memakai lisensi masing-masing (lihat [`frontend/assets/ATTRIBUTION.md`](frontend/assets/ATTRIBUTION.md)).
 
-<div align="center"><sub>Dibuat oleh Kelompok 5 · Politeknik Negeri Lampung · untuk pemantauan jalan Bandar Lampung yang lebih baik.</sub></div>
+<div align="center"><sub>Dibuat oleh Kelompok 12 · Politeknik Negeri Lampung · untuk pemantauan jalan Bandar Lampung yang lebih baik.</sub></div>

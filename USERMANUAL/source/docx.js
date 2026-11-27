@@ -296,7 +296,7 @@ async function main() {
   if (ctx.raster !== n) throw new Error(`Jumlah gambar raster tidak cocok: ${ctx.raster} dipakai, ${n} dibuat`);
 
   const doc = new Document({
-    creator: 'Kelompok 5 RoadPulse', title: 'User Manual RoadPulse', description: 'Dibangun dari manual.html',
+    creator: 'Kelompok 12 RoadPulse', title: 'User Manual RoadPulse', description: 'Dibangun dari manual.html',
     features: { updateFields: true },
     styles: {
       default: { document: { run: { font: FONT, size: 20, color: C.ink } } },
@@ -312,7 +312,7 @@ async function main() {
     sections: [{
       properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: 1134, bottom: 1134, left: MARGIN, right: MARGIN } }, titlePage: true },
       headers: { default: new Header({ children: [para([new TextRun({ text: 'ROADPULSE · USER MANUAL', bold: true, size: 15, color: C.soft }), new TextRun({ children: [RTAB(), 'Versi 1.2 · November 2026'], size: 15, color: C.soft })])] }) },
-      footers: { default: new Footer({ children: [para([new TextRun({ text: 'Kelompok 5 · Pemrograman Internet · Politeknik Negeri Lampung', size: 15, color: C.soft }), new TextRun({ children: [RTAB(), 'Halaman ', PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES], size: 15, color: C.green, bold: true })])] }) },
+      footers: { default: new Footer({ children: [para([new TextRun({ text: 'Kelompok 12 · Pemrograman Internet · Politeknik Negeri Lampung', size: 15, color: C.soft }), new TextRun({ children: [RTAB(), 'Halaman ', PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES], size: 15, color: C.green, bold: true })])] }) },
       children: body,
     }],
   });

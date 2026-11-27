@@ -157,8 +157,8 @@ const sampul = [
   C('di Kota Bandar Lampung', 26, false, 1400),
   C('Disusun untuk memenuhi tugas mata kuliah Pemrograman Internet', 24, false, 1200),
   C('Disusun oleh:', 24, true, 120),
-  C('Kelompok 5', 24, false, 80),
-  C('Bagas Aryaputra', 24), C('Dito Gilan Permadi', 24), C('Laika Apriyadi', 24), C('M. Davin Rahadian', 24, false, 600),
+  C('Kelompok 12', 24, false, 80),
+  C('Bagas Aryaputra', 24), C('Dito Gilang Permadi', 24), C('Laika Apriyadi', 24), C('M. Davin Rahadian', 24, false, 600),
   C('Dosen Pengampu:', 24, true, 120),
   C('Ir. Nurul Qomariyah, S.Kom., M.Kom.', 24), C('Dian Ayu Afifah, S.Si., M.Sc.', 24, false, 1600),
   C('PROGRAM STUDI TEKNOLOGI REKAYASA INTERNET', 24, true),
@@ -175,8 +175,8 @@ const kataPengantar = [
   P('RoadPulse adalah aplikasi yang kami buat untuk membantu memantau kondisi permukaan jalan di Kota Bandar Lampung. Pengguna cukup memotret atau mengunggah foto jalan, lalu sistem akan mengenali apakah jalan tersebut retak, berlubang, mengalami erosi permukaan, atau masih dalam kondisi normal. RoadPulse kini sudah dapat diakses secara daring melalui alamat https://roadpulse.iet-polinela.my.id. Manual ini menjelaskan cara mengakses aplikasi, cara memakai dashboard web dan aplikasi mobile, cara mengelola data sebagai administrator, serta cara mengatasi masalah yang sering muncul.'),
   P('Kami mengucapkan terima kasih kepada Ibu Ir. Nurul Qomariyah, S.Kom., M.Kom. dan Ibu Dian Ayu Afifah, S.Si., M.Sc. selaku dosen pengampu yang telah membimbing kami selama pengerjaan proyek ini, serta kepada semua pihak yang telah membantu.'),
   P('Kami menyadari bahwa aplikasi dan manual ini masih memiliki kekurangan. Oleh karena itu, kritik dan saran yang membangun sangat kami harapkan untuk perbaikan ke depannya. Semoga manual ini bermanfaat bagi siapa pun yang menggunakan RoadPulse.'),
-  new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 480, after: 0, line: 360 }, children: [new TextRun('Bandar Lampung, 16 November 2026')] }),
-  new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 960, line: 360 }, children: [new TextRun('Kelompok 5')] }),
+  new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 480, after: 0, line: 360 }, children: [new TextRun('Bandar Lampung, 27 November 2026')] }),
+  new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 960, line: 360 }, children: [new TextRun('Kelompok 12')] }),
 ];
 
 const daftarIsi = [
@@ -244,6 +244,7 @@ add(
   ...TABEL('Kebutuhan perangkat pengguna', ['Perangkat', 'Kebutuhan'], [
     ['Komputer atau laptop', 'Sistem operasi apa pun (Windows, macOS, atau Linux) dengan browser modern, misalnya Google Chrome, Microsoft Edge, Mozilla Firefox, atau Safari.'],
     ['HP', 'HP Android atau iPhone dengan browser Chrome atau Safari. Untuk memotret jalan beserta lokasinya, HP perlu kamera dan GPS yang aktif.'],
+    ['Aplikasi mobile', 'Aplikasi **Expo Go** versi terbaru (mendukung Expo SDK 58) yang **wajib diunduh** dari Play Store (Android) atau App Store (iPhone). Tanpa Expo Go, aplikasi mobile RoadPulse tidak dapat dibuka (lihat subbab 4.1).'],
     ['Jaringan', 'Koneksi internet (Wi-Fi atau data seluler). Komputer, HP, dan server tidak perlu berada di jaringan yang sama.'],
     ['Akun', 'Akun RoadPulse yang dibuat sendiri melalui menu Daftar (lihat subbab 3.1). Satu akun dapat dipakai di web maupun aplikasi mobile.'],
   ], [0.25, 0.75]),
@@ -268,7 +269,7 @@ add(
     'Saat mengetuk area unggah foto di menu **Deteksi jalan**, kamera belakang HP akan terbuka untuk memotret jalan secara langsung. Izinkan akses kamera dan lokasi saat diminta agar lokasi foto ikut tercatat.',
   ]),
   SUBSUB('Cara kedua: melalui aplikasi mobile RoadPulse'),
-  P('Aplikasi mobile RoadPulse sudah terhubung ke server `https://roadpulse.iet-polinela.my.id`, sehingga akun, foto, dan hasil analisis sama dengan yang ada di dashboard web. Saat ini aplikasi belum diterbitkan di Play Store maupun App Store, sehingga dibuka melalui aplikasi **Expo Go**. Langkah lengkapnya dijelaskan pada subbab 4.1. Di halaman masuk aplikasi juga tersedia kotak **Cara memakai RoadPulse** yang berisi alamat versi web dan langkah singkat penggunaan.'),
+  P('Aplikasi mobile RoadPulse sudah terhubung ke server `https://roadpulse.iet-polinela.my.id`, sehingga akun, foto, dan hasil analisis sama dengan yang ada di dashboard web. Saat ini aplikasi belum diterbitkan di Play Store maupun App Store, sehingga tester **wajib mengunduh aplikasi Expo Go** terlebih dahulu dari Play Store atau App Store, lalu memindai kode QR yang dibagikan tim pengembang. Langkah lengkapnya dijelaskan pada subbab 4.1. Di halaman masuk aplikasi juga tersedia kotak **Cara memakai RoadPulse** yang berisi alamat versi web dan langkah singkat penggunaan.'),
   SUB('2.5', 'Hal yang Perlu Diperhatikan'),
   ...POIN([
     'Seluruh data inspeksi hanya dapat dilihat setelah masuk dengan akun. Tanpa masuk, pengguna hanya dapat membuka halaman masuk, halaman daftar, dan Kebijakan Privasi.',
@@ -392,17 +393,35 @@ add(
 add(
   BAB('Panduan Aplikasi Mobile'),
   P('Aplikasi mobile dipakai petugas di lapangan untuk memotret jalan secara langsung. Aplikasi ini terhubung ke server `https://roadpulse.iet-polinela.my.id`, sehingga hasil foto dari HP tersimpan di server yang sama dan langsung terlihat juga di dashboard web. Pengguna yang hanya ingin memakai RoadPulse di HP tanpa memasang aplikasi dapat membuka versi web melalui browser HP (subbab 2.4). Gambar pada bab ini adalah tangkapan layar asli aplikasi yang diambil dengan data dan akun demo, sehingga nama akun dan jumlah laporan dapat berbeda dengan server kampus.'),
-  SUB('4.1', 'Membuka Aplikasi'),
-  P('Aplikasi mobile RoadPulse belum diterbitkan di Play Store maupun App Store. Untuk sementara, aplikasi dibuka melalui aplikasi **Expo Go**. Kode aplikasi dimuat dari laptop tim pengembang, sedangkan data, akun, dan proses analisis foto tetap diambil dari server kampus. Karena itu, laptop yang menjalankan perintah di bawah harus tetap menyala selama aplikasi dibuka pertama kali.'),
+  SUB('4.1', 'Mengunduh Expo Go dan Membuka Aplikasi'),
+  P('Aplikasi mobile RoadPulse belum diterbitkan di Play Store maupun App Store, dan file APK belum tersedia. Untuk sementara, aplikasi dibuka melalui aplikasi **Expo Go**. Karena itu, **setiap pengguna atau tester wajib mengunduh Expo Go terlebih dahulu** sebelum memakai aplikasi mobile. Expo Go gratis, tidak perlu membuat akun Expo, dan tidak memerlukan izin pemasangan dari sumber tidak dikenal. Kode aplikasi dimuat dari laptop tim pengembang, sedangkan data, akun, dan proses analisis foto tetap diambil dari server kampus.'),
+  SUBSUB('a. Mengunduh dan memasang Expo Go'),
+  ...TABEL('Tempat mengunduh Expo Go', ['HP', 'Toko aplikasi', 'Cara menemukan'], [
+    ['Android', 'Google Play Store', 'Cari **Expo Go** atau buka `play.google.com/store/apps/details?id=host.exp.exponent`'],
+    ['iPhone/iPad', 'App Store', 'Cari **Expo Go** atau buka `apps.apple.com/app/expo-go/id982107779`'],
+  ], [0.2, 0.25, 0.55]),
   ...LANGKAH([
-    'Pasang aplikasi **Expo Go** dari Play Store (Android) atau App Store (iPhone).',
+    'Buka **Play Store** (Android) atau **App Store** (iPhone), cari **Expo Go**, pastikan pengembangnya **650 Industries, Inc.** (Expo), lalu ketuk **Instal** atau **Dapatkan**.',
+    'Jika Expo Go sudah pernah terpasang, ketuk **Perbarui** (_Update_). Aplikasi RoadPulse memakai Expo SDK 58, sehingga Expo Go versi lama akan menampilkan pesan "Project is incompatible with this version of Expo Go".',
+    'Buka Expo Go satu kali sampai halaman utamanya tampil. Jika muncul ajakan **Log in** atau **Sign up**, lewati saja karena akun Expo tidak diperlukan.',
+  ]),
+  SUBSUB('b. Membuka RoadPulse melalui Expo Go (tester)'),
+  ...LANGKAH([
+    'Ikuti sesi uji aplikasi mobile yang dijadwalkan bersama tim pengembang. Pada sesi ini tim pengembang membagikan **kode QR** atau tautan berawalan `exp://` melalui grup WA atau layar presentasi. Di luar sesi tersebut, kode QR tidak aktif, sehingga RoadPulse dipakai melalui browser HP.',
+    'Pada **Android**, buka Expo Go lalu ketuk **Scan QR code** dan arahkan kamera ke kode QR. Pada **iPhone**, buka aplikasi **Kamera** bawaan, arahkan ke kode QR, lalu ketuk tulisan **Open in Expo Go** yang muncul.',
+    'Jika kode QR tidak dapat dipindai, salin tautan `exp://...` dari tim pengembang, buka Expo Go, tempelkan pada kolom **Enter URL manually**, lalu ketuk **Connect**.',
+    'Tunggu proses memuat aplikasi selesai. Pada pemakaian pertama, proses ini dapat memakan waktu sekitar satu menit.',
+    'Pastikan penanda di pojok kanan atas halaman masuk menunjukkan **Online**. Artinya aplikasi sudah terhubung ke server kampus.',
+    'Saat fitur dipakai, HP meminta izin **Kamera** (wajib untuk memotret), **Foto/Galeri** (untuk memilih foto), dan **Lokasi** (opsional, untuk titik peta). Pilih **Izinkan** atau **Saat aplikasi digunakan**.',
+    'Untuk membuka kembali pada sesi yang sama, buka Expo Go lalu ketuk **RoadPulse** pada daftar **Recently opened**.',
+  ]),
+  SUBSUB('c. Menyiapkan kode QR (khusus tim pengembang)'),
+  ...LANGKAH([
     'Di laptop tim pengembang, pastikan file `mobile/.env.local` berisi alamat server kampus berikut.',
     { cmd: 'EXPO_PUBLIC_API_URL=https://roadpulse.iet-polinela.my.id' },
     'Jalankan perintah berikut di laptop. Pilihan `--tunnel` membuat HP dapat membuka aplikasi walaupun tidak berada di jaringan Wi-Fi yang sama dengan laptop.',
     { cmd: ['cd ~/RoadPulse/mobile', 'npx expo start --tunnel'] },
-    'Tunggu sampai kode QR muncul di terminal. Pada Android, buka Expo Go lalu pilih **Scan QR code**. Pada iPhone, pindai kode QR menggunakan aplikasi Kamera.',
-    'Tunggu proses memuat aplikasi selesai. Pada pemakaian pertama, proses ini dapat memakan waktu sekitar satu menit.',
-    'Pastikan penanda di pojok kanan atas halaman masuk menunjukkan **Online**. Artinya aplikasi sudah terhubung ke server kampus.',
+    'Tunggu sampai kode QR muncul di terminal, lalu bagikan kode QR tersebut atau tautan `exp://` di bawahnya kepada tester. Biarkan laptop tetap menyala selama sesi uji berlangsung.',
   ]),
   P('Jika HP dan laptop berada di jaringan Wi-Fi yang sama, perintah `npx expo start` tanpa `--tunnel` juga dapat dipakai dan biasanya lebih cepat. Setelah aplikasi mobile dibuat dalam bentuk APK (lihat Bab VII), pengguna Android cukup memasang file APK tersebut tanpa Expo Go dan tanpa laptop.'),
   SUB('4.2', 'Daftar dan Masuk'),
@@ -520,9 +539,17 @@ add(
     [
       'Jalankan kembali `npx expo start --tunnel` di laptop (subbab 4.1).',
       'Tutup Expo Go sepenuhnya di HP, lalu buka kembali dan pindai ulang kode QR.',
+      'Tester: hubungi tim pengembang di grup WA untuk meminta kode QR baru, karena kode QR hanya aktif selama sesi uji.',
       'Sambil menunggu, RoadPulse tetap dapat dipakai melalui browser HP di alamat `https://roadpulse.iet-polinela.my.id`.',
     ]),
-  ...MASALAH('6.8', 'Peran Akun Tertulis "Tidak terbaca"',
+  ...MASALAH('6.8', 'Expo Go Menampilkan "Project is incompatible with this version of Expo Go"',
+    'Setelah memindai kode QR, Expo Go menampilkan pesan bahwa proyek tidak cocok dengan versi Expo Go.',
+    'Expo Go yang terpasang di HP adalah versi lama yang belum mendukung Expo SDK 58.',
+    [
+      'Buka Play Store atau App Store, cari **Expo Go**, lalu ketuk **Perbarui**.',
+      'Buka kembali Expo Go dan pindai ulang kode QR.',
+    ]),
+  ...MASALAH('6.9', 'Peran Akun Tertulis "Tidak terbaca"',
     'Halaman Pengaturan atau Profil menampilkan "Data akun belum terbaca" dan peran "Tidak terbaca".',
     'Server belum diperbarui ke versi terbaru, atau server belum siap saat aplikasi dibuka.',
     [
@@ -530,11 +557,11 @@ add(
       'Pada aplikasi mobile, pastikan **Server & koneksi** memakai `https://roadpulse.iet-polinela.my.id`.',
       'Jika pesan menyebutkan server belum diperbarui, minta tim pengembang memasang pembaruan terbaru di server (subbab 2.6).',
     ]),
-  ...MASALAH('6.9', 'Dashboard Terasa Berat atau Video Latar Tidak Muncul',
+  ...MASALAH('6.10', 'Dashboard Terasa Berat atau Video Latar Tidak Muncul',
     'Dashboard terasa lambat saat dibuka, atau latar video tidak tampil.',
     'Video latar berukuran cukup besar sehingga membutuhkan waktu untuk diunduh pada koneksi lambat, atau perangkat meminta animasi minimal.',
     'Buka **Pengaturan**, lalu pada bagian **Latar bergerak** pilih **Gradien** atau **Diam**. Pilihan ini tersimpan di browser dan dashboard tetap dapat dipakai seperti biasa.'),
-  ...MASALAH('6.10', 'Server Bermasalah (Khusus Tim Pengembang)',
+  ...MASALAH('6.11', 'Server Bermasalah (Khusus Tim Pengembang)',
     'Halaman `/healthz/` tidak terbuka atau menampilkan `"database": false`, atau analisis foto selalu gagal.',
     'Salah satu layanan Docker di server berhenti, database belum siap, atau file model AI tidak ditemukan.',
     [
@@ -571,7 +598,7 @@ const pageProps = (fmt, start) => ({
 });
 
 const doc = new Document({
-  creator: 'Kelompok 5', title: 'User Manual Aplikasi RoadPulse',
+  creator: 'Kelompok 12', title: 'User Manual Aplikasi RoadPulse',
   features: { updateFields: true },
   styles: {
     default: { document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 360 } } } },

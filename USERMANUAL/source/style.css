@@ -6,8 +6,8 @@
 @page {
   size: A4; margin: 17mm 16mm 18mm 16mm;
   @top-left { content: "RoadPulse · User Manual"; font: 600 7.5pt "Avenir Next", sans-serif; color: #7C8B96; letter-spacing: .06em; text-transform: uppercase; }
-  @top-right { content: "Versi 1.3 · November 2026"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
-  @bottom-left { content: "Kelompok 5 · Pemrograman Internet · Politeknik Negeri Lampung"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
+  @top-right { content: "Versi 1.5 · November 2026"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
+  @bottom-left { content: "Kelompok 12 · Pemrograman Internet · Politeknik Negeri Lampung"; font: 7.5pt "Avenir Next", sans-serif; color: #7C8B96; }
   @bottom-right { content: "Halaman " counter(page) " / " counter(pages); font: 600 8pt "Avenir Next", sans-serif; color: #1F6F63; }
 }
 @page cover { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none } }
