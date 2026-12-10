@@ -547,6 +547,8 @@ select:focus, .filters input:focus { outline: none; border-color: var(--teal); b
 /* Peta: tile OSM yang sama, hanya difilter di mode gelap; marker & popup tetap jelas */
 .leaflet-container { background: var(--gray); font-family: 'Outfit', sans-serif; }
 .leaflet-tile-pane { filter: var(--map-tile-filter); }
+/* Aturan global `svg` (ikon 20px, fill none) ikut mengenai kanvas SVG Leaflet sehingga titik peta terpotong/tak terlihat. */
+.leaflet-container svg { width: auto; height: auto; fill: initial; stroke: initial; stroke-width: initial; stroke-linecap: initial; stroke-linejoin: initial; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--text); box-shadow: var(--shadow-hover); }
 .leaflet-popup-content-wrapper { border-radius: 14px; border: 1px solid var(--line); }
 .leaflet-container a.leaflet-popup-close-button { color: var(--text-muted); }
