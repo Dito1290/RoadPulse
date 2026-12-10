@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Poster RoadPulse — Kelompok 12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 297mm; height: 420mm; }
+body {
+  font-family: "Archivo", sans-serif;
+  color: #14201c;
+  background: #eeebe3;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  overflow: hidden;
+}
+:root {
+  --paper: #eeebe3;
+  --ink: #14201c;
+  --green: #1f4a40;
+  --asphalt: #1b2421;
+  --mint: #9fd8c6;
+  --line: #f2b705;      /* marka jalan */
+  --c-lubang: #d99a2b;
+  --c-retak: #c4514a;
+  --c-erosi: #6a50a7;
+  --c-normal: #2a8d6a;
+  --m: 16mm;
+}
+.mono { font-family: "IBM Plex Mono", monospace; }
+
+/* ---------- HEADER ---------- */
+.top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10mm var(--m) 0;
+  font-family: "IBM Plex Mono", monospace; font-size: 8.5pt; letter-spacing: .04em; text-transform: uppercase;
+}
+.top b { font-weight: 600; }
+.rule { height: 0; border-top: 1.2pt solid var(--ink); margin: 4mm var(--m) 0; }
+
+/* ---------- HERO ---------- */
+.hero { position: relative; height: 120mm; padding: 0 var(--m); }
+.kicker {
+  margin-top: 9mm;
+  font-family: "IBM Plex Mono", monospace; font-size: 10pt; font-weight: 500; color: var(--green);
+}
+.kicker span { background: var(--line); color: var(--ink); padding: .6mm 2mm; margin-right: 2mm; font-weight: 600; }
+h1 {
+  margin-top: 4mm;
+  font-weight: 900; font-stretch: 112%;
+  font-size: 110pt; line-height: .82; letter-spacing: -.035em;
+  color: var(--ink);
+}
+h1 .p { color: var(--green); display: block; }
+h1 .dot { color: var(--line); }
+.lead {
+  margin-top: 6mm; width: 132mm;
+  font-size: 19pt; line-height: 1.22; font-weight: 500; font-stretch: 100%;
+  letter-spacing: -.01em;
+}
+.lead em { font-style: normal; background: linear-gradient(transparent 58%, var(--mint) 58%); }
+.sub {
+  margin-top: 4.5mm; width: 120mm;
+  font-size: 10.5pt; line-height: 1.5; color: #3c4a45;
+}
+
+/* phones */
+.phones { position: absolute; right: 14mm; top: 12mm; width: 112mm; height: 150mm; z-index: 5; }
+.phone {
+  position: absolute; width: 58mm; border-radius: 8mm; background: #0d1412;
+  padding: 2.2mm; box-shadow: 0 2mm 0 rgba(0,0,0,.12);
+}
+.phone img { display: block; width: 100%; border-radius: 6.2mm; }
+.phone.a { left: 0; top: 16mm; transform: rotate(-4deg); z-index: 2; }
+.phone.b { right: 0; top: 0; transform: rotate(4deg); z-index: 1; }
+.note {
+  position: absolute; z-index: 6;
+  font-family: "IBM Plex Mono", monospace; font-size: 8.5pt; line-height: 1.35; color: var(--ink);
+  background: var(--paper); padding: 1.6mm 2.4mm; border: 1pt solid var(--ink);
+}
+.note.n1 { left: 128mm; top: 5mm; transform: rotate(-2deg); }
+.note svg { position: absolute; }
+
+/* ---------- ROAD BAND (gelap) ---------- */
+.road {
+  position: relative; background: var(--asphalt); color: #e9efe9;
+  padding: 10mm var(--m) 8mm;
+}
+.road::before {   /* marka putus-putus */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.2mm;
+  background: repeating-linear-gradient(90deg, var(--line) 0 18mm, transparent 18mm 30mm);
+}
+.sec-head { display: flex; align-items: baseline; gap: 5mm; flex-wrap: wrap; }
+.sec-no { font-family: "IBM Plex Mono", monospace; font-size: 10pt; color: var(--line); font-weight: 600; }
+.sec-title { font-size: 25pt; font-weight: 800; font-stretch: 105%; letter-spacing: -.02em; }
+.sec-sub { flex-basis: 100%; margin: 1mm 0 0 10.5mm; font-size: 10pt; color: #a9bbb4; }
+.sec-aside { margin-left: 4mm; font-family: "IBM Plex Mono", monospace; font-size: 8.5pt; color: #9fb1aa; line-height: 1.4; }
+
+.classes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 6mm; }
+.cls { background: #232e2b; }
+.cls .ph { height: 35mm; background-size: cover; background-position: center; position: relative; filter: saturate(.85) contrast(1.05); }
+.cls .tag {
+  position: absolute; left: 2.5mm; bottom: 2.5mm;
+  font-family: "IBM Plex Mono", monospace; font-size: 7.5pt; font-weight: 600; letter-spacing: .03em;
+  background: #fff; color: var(--ink); padding: .8mm 2mm; text-transform: uppercase;
+}
+.cls .meta { padding: 3mm 3mm 3.5mm; border-top: 2.2mm solid var(--c); }
+.cls .name { font-size: 15pt; font-weight: 800; letter-spacing: -.01em; }
+.cls .en { font-family: "IBM Plex Mono", monospace; font-size: 7.5pt; color: #8ea39b; margin-top: .6mm; }
+.cls .stat { margin-top: 2.4mm; font-size: 9pt; color: #cfdcd6; display: flex; align-items: center; gap: 1.6mm; }
+.cls .stat i { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--c); display: inline-block; }
+
+/* ---------- HOW ---------- */
+.how { padding: 7mm var(--m) 0; }
+.how .sec-no { color: var(--green); }
+.how .sec-aside { color: #5b6b65; }
+.flow { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 4mm; border-top: 1.2pt solid var(--ink); }
+.step { padding: 3mm 5mm 0 0; position: relative; }
+.step + .step { padding-left: 5mm; border-left: 1pt dashed #9aa6a1; }
+.step .n { float: left; margin-right: 3mm; font-size: 30pt; font-weight: 900; font-stretch: 112%; line-height: 1; color: transparent; -webkit-text-stroke: 1.2pt var(--green); }
+.step h3 { margin-top: 1mm; font-size: 13.5pt; font-weight: 800; letter-spacing: -.01em; }
+.step p { clear: both; margin-top: 2mm; font-size: 9.3pt; line-height: 1.45; color: #3c4a45; }
+.step code { font-family: "IBM Plex Mono", monospace; font-size: 8.3pt; background: #e0ddd3; padding: 0 1mm; }
+
+/* dashboard + numbers */
+.split { display: grid; grid-template-columns: 1.55fr 1fr; gap: 8mm; margin-top: 6mm; align-items: start; }
+.shot { border: 1.2pt solid var(--ink); background: #fff; }
+.shot .bar { height: 5mm; border-bottom: 1.2pt solid var(--ink); display: flex; align-items: center; gap: 1.4mm; padding: 0 2.5mm; font-family: "IBM Plex Mono", monospace; font-size: 6.8pt; color: #5b6b65; }
+.shot .bar i { width: 1.8mm; height: 1.8mm; border-radius: 50%; border: .8pt solid var(--ink); display: inline-block; }
+.shot .bar span { margin-left: 2mm; }
+.shot img { display: block; width: 100%; height: 53mm; object-fit: cover; object-position: top left; }
+.cap { margin-top: 2mm; font-family: "IBM Plex Mono", monospace; font-size: 7.8pt; color: #5b6b65; }
+
+.nums { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.2pt solid var(--ink); }
+.num { padding: 2.6mm 0 3mm; border-bottom: 1pt solid #c9c5b9; }
+.num:nth-child(odd) { padding-right: 3mm; }
+.num:nth-child(even) { padding-left: 3mm; border-left: 1pt solid #c9c5b9; }
+.num b { display: block; font-size: 27pt; font-weight: 900; font-stretch: 108%; letter-spacing: -.03em; line-height: 1; color: var(--green); }
+.num span { display: block; margin-top: 1.4mm; font-size: 8.6pt; line-height: 1.35; color: #3c4a45; }
+.stack { margin-top: 4mm; font-family: "IBM Plex Mono", monospace; font-size: 7.8pt; line-height: 1.6; color: #3c4a45; }
+.stack b { color: var(--ink); font-weight: 600; }
+
+/* ---------- FOOTER ---------- */
+.foot {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52mm;
+  background: var(--green); color: #eef4f1;
+  display: grid; grid-template-columns: 34mm 1fr 82mm; gap: 8mm;
+  padding: 7mm var(--m) 6mm;
+}
+.qr { background: #fff; padding: 2mm; width: 34mm; height: 34mm; }
+.qr img { width: 100%; display: block; image-rendering: pixelated; }
+.qr-cap { margin-top: 2mm; font-family: "IBM Plex Mono", monospace; font-size: 7.4pt; color: var(--mint); }
+.try small { font-family: "IBM Plex Mono", monospace; font-size: 8.5pt; color: var(--mint); text-transform: uppercase; letter-spacing: .05em; }
+.try .url { margin-top: 1.5mm; font-size: 19pt; font-weight: 800; font-stretch: 92%; letter-spacing: -.01em; }
+.try p { margin-top: 2.5mm; font-size: 9.4pt; line-height: 1.45; color: #cfe0d9; max-width: 92mm; }
+.demo { margin-top: 4mm; display: inline-flex; align-items: stretch; border: 1pt solid var(--line); }
+.demo span { padding: 1.4mm 2.6mm; font-family: "IBM Plex Mono", monospace; font-size: 8.2pt; }
+.demo span:first-child { background: var(--line); color: var(--ink); font-weight: 600; }
+.team small { font-family: "IBM Plex Mono", monospace; font-size: 8.5pt; color: var(--mint); text-transform: uppercase; letter-spacing: .05em; }
+.team ul { list-style: none; margin-top: 2mm; }
+.team li { display: flex; justify-content: space-between; padding: 1.25mm 0; border-bottom: .8pt solid rgba(238,244,241,.22); font-size: 10.2pt; font-weight: 600; }
+.team li em { font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 8.4pt; font-weight: 400; color: #b9cdc5; }
+.team .inst { margin-top: 2.6mm; font-size: 7.9pt; line-height: 1.45; color: #b9cdc5; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div><b>Kelompok 12</b> · Pemrograman Internet · Teknologi Rekayasa Internet</div>
+  <div>Politeknik Negeri Lampung · 2026</div>
+</div>
+<div class="rule"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="kicker"><span>BARU</span>Pemantauan jalan Kota Bandar Lampung</div>
+  <h1>Road<span class="p">Pulse<span class="dot">.</span></span></h1>
+  <p class="lead">Satu foto jalan. AI mengenali <em>jenis kerusakannya</em>, GPS mencatat <em>lokasinya</em>.</p>
+  <p class="sub">Warga atau petugas cukup memotret permukaan jalan dari HP atau web. RoadPulse memilahnya menjadi lubang, retakan, erosi, atau normal — lalu menaruhnya di peta agar perbaikan bisa diprioritaskan.</p>
+
+  <div class="phones">
+    <div class="phone b"><img src="img/phone_peta.png" alt=""></div>
+    <div class="phone a"><img src="img/phone_hasil.png" alt=""></div>
+  </div>
+  <div class="note n1">hasil nyata dari aplikasi:<br><b>Lubang · 84,3 % yakin</b><br>→ tersimpan ke riwayat
+    <svg width="22mm" height="14mm" viewBox="0 0 80 50" style="left:30mm; top:13mm" fill="none" stroke="#14201c" stroke-width="1.6" stroke-linecap="round">
+      <path d="M4 2 C 20 6, 34 18, 40 44"/><path d="M31 37 L40 46 L45 34"/>
+    </svg>
+  </div>
+</section>
+
+<!-- KELAS -->
+<section class="road">
+  <div class="sec-head">
+    <div class="sec-no">01</div>
+    <div class="sec-title">Empat kondisi yang dikenali</div>
+    <div class="sec-sub">Model MobileNetV2, dilatih dari 1.882 foto permukaan jalan.</div>
+    
+  </div>
+  <div class="classes">
+    <div class="cls" style="--c: var(--c-lubang)">
+      <div class="ph" style="background-image:url(img/pothole.jpg)"><span class="tag">Pothole</span></div>
+      <div class="meta"><div class="name">Lubang</div><div class="en">401 foto latih</div><div class="stat"><i></i>Perlu perbaikan</div></div>
+    </div>
+    <div class="cls" style="--c: var(--c-retak)">
+      <div class="ph" style="background-image:url(img/crack.jpg)"><span class="tag">Crack</span></div>
+      <div class="meta"><div class="name">Retakan</div><div class="en">478 foto latih</div><div class="stat"><i></i>Perlu perbaikan</div></div>
+    </div>
+    <div class="cls" style="--c: var(--c-erosi)">
+      <div class="ph" style="background-image:url(img/erosion.jpg)"><span class="tag">Surface Erosion</span></div>
+      <div class="meta"><div class="name">Erosi permukaan</div><div class="en">651 foto latih</div><div class="stat"><i></i>Perlu dipantau</div></div>
+    </div>
+    <div class="cls" style="--c: var(--c-normal)">
+      <div class="ph" style="background-image:url(img/normal.jpg)"><span class="tag">Normal</span></div>
+      <div class="meta"><div class="name">Normal</div><div class="en">352 foto latih</div><div class="stat"><i></i>Kondisi baik</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA KERJA -->
+<section class="how">
+  <div class="sec-head">
+    <div class="sec-no">02</div>
+    <div class="sec-title">Cara kerjanya</div>
+    <div class="sec-aside">Django · PyTorch · PostgreSQL · Leaflet · Expo · Docker</div>
+  </div>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>Foto jalan</h3><p>Dari kamera atau galeri. Lokasi &amp; waktu dibaca dari GPS/EXIF foto.</p></div>
+    <div class="step"><div class="n">2</div><h3>AI mengklasifikasi</h3><p>MobileNetV2 memberi label + tingkat keyakinan; di bawah 50 % ditandai <code>perlu dicek ulang</code>.</p></div>
+    <div class="step"><div class="n">3</div><h3>Masuk peta &amp; dashboard</h3><p>Titik muncul di peta dan statistik; riwayat bisa difilter dan diekspor ke CSV.</p></div>
+  </div>
+
+  <div class="split">
+    <div>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i><span>roadpulse.iet-polinela.my.id</span></div>
+        <img src="img/dashboard.png" alt="">
+      </div>
+      <div class="cap">↑ Dashboard web: ringkasan laporan, kerusakan per kategori, akses cepat ke peta.</div>
+    </div>
+    <div>
+      <div class="nums">
+        <div class="num"><b>±85%</b><span>akurasi validasi<br>(377 foto uji)</span></div>
+        <div class="num"><b>4</b><span>kelas kondisi<br>jalan</span></div>
+        <div class="num"><b>37</b><span>test otomatis<br>lulus</span></div>
+        <div class="num"><b>3</b><span>platform: web,<br>Android, REST API</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div>
+    <div class="qr"><img src="img/qr_apk.png" alt=""></div>
+    <div class="qr-cap">↑ unduh APK Android</div>
+  </div>
+  <div class="try">
+    <small>Coba sekarang</small>
+    <div class="url">roadpulse.iet-polinela.my.id</div>
+    <p>Buka di browser HP atau laptop, daftar akun, lalu unggah foto jalan di sekitarmu.</p>
+    <div class="demo"><span>DEMO</span><span>10–11 Des 2026 · Lab Jaringan</span></div>
+  </div>
+  <div class="team">
+    <small>Tim pengembang</small>
+    <ul>
+      <li>Bagas Aryaputra <em>24782007</em></li>
+      <li>Dito Gilang Permadi <em>24782073</em></li>
+      <li>Laika Apriyadi <em>24782079</em></li>
+      <li>M. Davin Rahadian <em>24782084</em></li>
+    </ul>
+    <div class="inst">Dosen: Ir. Nurul Qomariyah, S.Kom., M.Kom. · Dian Ayu Afifah, S.Si., M.Sc.</div>
+  </div>
+</footer>
+
+</body>
+</html>
